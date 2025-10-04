@@ -1,0 +1,39 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Student Feedback{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>📝 Feedback from Students</h2>
+    <p>Average Rating: {{ avg_rating|floatformat:1 }}/5</p>
+
+    {% if feedback_data %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Batch</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fb in feedback_data %}
+                    <tr>
+                        <td>{{ fb.student.user.first_name }} {{ fb.student.user.last_name }}</td>
+                        <td>{{ fb.batches|default:"Not Assigned" }}</td>
+                        <td>{{ fb.rating }}/5</td>
+                        <td>{{ fb.comment|default:"No comment" }}</td>
+                        <td>{{ fb.created_at|date:"d M, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">No feedback submitted by students yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

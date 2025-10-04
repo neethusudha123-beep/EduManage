@@ -1,0 +1,253 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}BDM Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- BDM Welcome Header with Personal Info -->
+<!-- BDM Welcome Header with Personal Info -->
+<div class="d-flex align-items-start mb-4 p-3 bg-light rounded shadow-sm">
+    {% if bdm_user.profile_image %}
+        <img src="{{ bdm_user.profile_image.url }}" alt="Profile"
+             class="rounded-circle me-3"
+             style="width:70px; height:70px; object-fit:cover; border:1px solid #ccc;">
+    {% else %}
+        <img src="{% static 'academy/default_profile.png' %}" alt="Profile"
+             class="rounded-circle me-3"
+             style="width:70px; height:70px; object-fit:cover; border:1px solid #ccc;">
+    {% endif %}
+
+    <div class="d-flex flex-column">
+        <h2 class="mb-1">{{ bdm_user.first_name }} {{ bdm_user.last_name }}</h2>
+        <small class="text-muted mb-2">Business Development Manager</small>
+
+        <p class="mb-1"><strong>Email:</strong> {{ bdm_user.email }}</p>
+        <p class="mb-1"><strong>Phone:</strong> {{ bdm_user.phone|default:"N/A" }}</p>
+        {% if bdm_user.experience_level %}
+            <p class="mb-1"><strong>Expertise:</strong> {{ bdm_user.experience_level }} </p>
+        {% endif %}
+        {% if bdm_user.date_of_joining %}
+            <p class="mb-1"><strong>Date of Joining:</strong> {{ bdm_user.date_of_joining|date:"d M, Y" }}</p>
+        {% endif %}
+    </div>
+
+    <div class="ms-auto">
+        <a href="{% url 'add_student' %}" class="btn btn-primary">+ Add Student</a>
+    </div>
+</div>
+
+
+    <!-- Quick Actions -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="list-group shadow-sm">
+            <a href="{% url 'staff_leave_request' %}" class="list-group-item list-group-item-action">
+                📅 Apply for Leave
+            </a>
+
+
+        </div>
+    </div>
+</div>
+
+    <!-- Summary Row 1: Leads, Students, Payments, Onboarding -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body">
+                    <h5>Total Leads</h5>
+                    <h3 class="fw-bold">{{ total_leads }}</h3>
+                    <a href="{% url 'leads_list' %}" class="btn btn-sm btn-primary mt-2">View Leads</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body">
+                    <h5>Total Students</h5>
+                    <h3 class="fw-bold">{{ total_students }}</h3>
+                    <a href="{% url 'students_list' %}" class="btn btn-sm btn-success mt-2">View Students</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body">
+                    <h5>Total Payments</h5>
+                    <h3 class="fw-bold text-success">{{ total_payments }}</h3>
+                    <a href="{% url 'payments_list' %}" class="btn btn-sm btn-success mt-2">View Payments</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-body">
+                    <h5 class="text-center">Onboarding Tasks</h5>
+                    <ul class="list-unstyled mb-3">
+                        <li>
+                            Documents:
+                            {% if unverified_documents_count == 0 %}
+                                <span class="badge bg-success">✅ {{ unverified_documents_count }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">⏳ {{ unverified_documents_count }}</span>
+                            {% endif %}
+                        </li>
+                        <li>
+                            Enrollment Letter:
+                            {% if unsigned_enrollment_count == 0 %}
+                                <span class="badge bg-success">✅ {{ unsigned_enrollment_count }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">⏳ {{ unsigned_enrollment_count }}</span>
+                            {% endif %}
+                        </li>
+                        <li>
+                            ID Card:
+                            {% if unissued_idcards_count == 0 %}
+                                <span class="badge bg-success">✅ {{ unissued_idcards_count }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">⏳ {{ unissued_idcards_count }}</span>
+                            {% endif %}
+                        </li>
+                    </ul>
+                    <a href="{% url 'document_list' %}" class="btn btn-sm btn-warning w-100 mb-1">Verify Documents</a>
+                    <a href="{% url 'enrollment_list' %}" class="btn btn-sm btn-info w-100 mb-1">Check Enrollment</a>
+                    <a href="{% url 'id_card_list' %}" class="btn btn-sm btn-success w-100">Issue ID Cards</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+       <!-- Telecaller & Payment Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body">
+                    <h5>Telecaller Management</h5>
+                    <a href="{% url 'add_telecaller' %}" class="btn btn-sm btn-primary mt-2">+ Add Telecaller</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body d-grid gap-2">
+                    <h5>Manage Payments</h5>
+                    <a href="{% url 'bdm_add_payment_page' %}" class="btn btn-success btn-sm w-100">View Payments</a>
+                    <a href="{% url 'bdm_add_payment_page' %}" class="btn btn-primary btn-sm w-100">+ Add Payment</a>
+                </div>
+            </div>
+        </div>
+        <!-- Total Batches Card moved here -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
+                <div class="card-body">
+                    <h5>Total Batches</h5>
+                    <h3 class="fw-bold text-primary">{{ total_batches }}</h3>
+                    <a href="{% url 'batches_list' %}" class="btn btn-sm btn-primary mt-2">Manage Batches</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- LMS & Books Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">🎓 LMS Content</div>
+                <div class="card-body">
+                    {% if lms_contents %}
+                        <ul class="list-group">
+                            {% for content in lms_contents %}
+                                <li class="list-group-item d-flex justify-content-between">
+                                    {{ content.title }}
+                                    <a href="{% url 'lms_content_edit' content.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'lms_content_list' %}" class="btn btn-primary mt-2">Manage All</a>
+                    {% else %}
+                        <p class="text-muted">No LMS content yet.</p>
+                        <a href="{% url 'lms_content_add' %}" class="btn btn-success">Add Content</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-warning">📚 Books Issued</div>
+                <div class="card-body">
+                    {% if books_issued %}
+                        <ul class="list-group">
+                            {% for book in books_issued %}
+                                <li class="list-group-item">
+                                    {{ book.title }} — {{ book.student.user.get_full_name }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <a href="{% url 'books_issued_list' %}" class="btn btn-primary mt-2">Manage Books</a>
+                    {% else %}
+                        <p class="text-muted">No books issued yet.</p>
+                    {% endif %}
+                    <a href="{% url 'issue_book' %}" class="btn btn-warning mt-2">📚 Issue Book</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Placement Activities -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">💼 Placement Activities</div>
+        <div class="card-body">
+            {% if placement_activities %}
+                <ul class="list-group mb-3">
+                    {% for activity in placement_activities %}
+                        <li class="list-group-item">
+                            <strong>{{ activity.student.user.get_full_name }}</strong> —
+                            {{ activity.company }} ({{ activity.role }})
+                            <span class="badge bg-secondary">{{ activity.status }}</span>
+                            <small class="text-muted float-end">{{ activity.drive_date|date:"M d, Y" }}</small>
+                            <a href="{% url 'placement_activity_list' activity.student.id %}" class="btn btn-sm btn-link">View</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">No placement activities yet.</p>
+            {% endif %}
+
+            <div class="mt-3 d-flex align-items-center gap-2">
+                <select id="studentSelect" class="form-select w-auto">
+                    <option value="">Select Student</option>
+                    {% for s in students %}
+                        <option value="{{ s.id }}">{{ s.user.get_full_name }}</option>
+                    {% endfor %}
+                </select>
+                <button id="addBtn" class="btn btn-warning">➕ Add Activity</button>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <!-- Reports Button -->
+    <div class="text-center mb-5">
+        <a href="{% url 'reports_dashboard' %}" class="btn btn-info btn-lg">📊 View Reports & Analytics</a>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('addBtn').addEventListener('click', function() {
+        const studentId = document.getElementById('studentSelect').value;
+        if(studentId) {
+            window.location.href = `/placement/${studentId}/add/`;
+        } else {
+            alert('Please select a student first.');
+        }
+    });
+</script>
+
+{% endblock %}

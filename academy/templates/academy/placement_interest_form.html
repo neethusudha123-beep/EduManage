@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Update Placement Interest{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Update Placement Interest</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Update</button>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

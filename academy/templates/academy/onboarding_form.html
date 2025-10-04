@@ -1,0 +1,31 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Manage Onboarding{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card shadow-sm border-0 rounded-3 p-4">
+    <h3 class="mb-4">Manage Onboarding for {{ student.first_name }} {{ student.last_name }}</h3>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <!-- Loop over form fields to highlight pending items -->
+      {% for field in form %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+          {{ field }}
+        </div>
+      {% endfor %}
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'onboarding_list' %}" class="btn btn-secondary">Back</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

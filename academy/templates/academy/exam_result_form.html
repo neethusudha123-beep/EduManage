@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Enter Exam Marks{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Enter Marks: {{ exam.name }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Save Marks</button>
+        <a href="{% url 'exam_detail' exam.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

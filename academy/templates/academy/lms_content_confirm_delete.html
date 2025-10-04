@@ -1,0 +1,15 @@
+<!-- academy/templates/academy/lms_content_confirm_delete.html -->
+{% extends "academy/base.html" %}
+{% block title %}Delete LMS Content{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Delete LMS Content</h2>
+    <p>Are you sure you want to delete <strong>{{ content.title }}</strong>?</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'lms_content_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

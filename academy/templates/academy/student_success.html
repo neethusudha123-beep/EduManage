@@ -1,0 +1,30 @@
+{% extends "academy/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 text-center">
+        <h2 class="text-success mb-3">🎉 Student Registered Successfully!</h2>
+
+        <p class="lead">The student has been added to the system.</p>
+
+        {% if student %}
+            <div class="mt-4">
+                <h5>📌 Student Details</h5>
+                <p><strong>Name:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                <p><strong>Email (Login Username):</strong> {{ student.email }}</p>
+                <p><strong>Phone:</strong> {{ student.phone }}</p>
+                <p><strong>Course:</strong> {{ student.course }}</p>
+                {% if password %}
+                    <p><strong>Temporary Password:</strong> <code>{{ password }}</code></p>
+                    <small class="text-muted">⚠️ Please note down this password. The student can change it later.</small>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{% url 'bdm_dashboard' %}" class="btn btn-primary">⬅ Back to Dashboard</a>
+            <a href="{% url 'student_add' %}" class="btn btn-success">➕ Add Another Student</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

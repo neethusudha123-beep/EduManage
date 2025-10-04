@@ -1,0 +1,169 @@
+{% load static %}
+
+<html>
+<head>
+    <title>ID Card</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .id-card {
+            width: 450px;
+            height: 280px;
+            margin: 50px auto;
+            padding: 30px 35px;
+            border: 3px solid #222;
+            border-radius: 15px;
+            background: #fff;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            overflow: hidden;
+        }
+
+        /* Inner border */
+        .id-card::before {
+            content: "";
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            right: 18px;
+            bottom: 18px;
+            border: 2px solid #666;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        /* Watermark */
+        .id-card::after {
+            content: "ACADEMY ID";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 80px;
+            color: rgba(200,200,200,0.15);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .academy-name {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .details p {
+            margin: 5px 0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .details p strong {
+            font-size: 15px;
+        }
+
+        .photo {
+            width: 95px;
+            height: 115px;
+            border: 2px solid #222;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .signature {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .signature-line {
+            width: 130px;
+            border-top: 1.5px solid #222;
+            margin-bottom: 2px;
+        }
+
+        .print-btn {
+            display: block;
+            width: 180px;
+            margin: 20px auto 30px auto;
+            padding: 7px 0;
+            background: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .print-btn:hover { background: #1e7e34; }
+
+        .details-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 10px;
+            z-index:1;
+            position: relative;
+        }
+
+        /* Print only the card */
+        @media print {
+            body * { visibility: hidden; }
+            .id-card, .id-card * { visibility: visible; }
+            .id-card { position: absolute; top: 0; left: 0; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="id-card">
+        <div class="academy-name">📚 MyAcademy ID Card</div>
+
+        <div class="details-container">
+            <!-- Student details -->
+            <div class="details" style="flex:1; margin-right: 15px;">
+                <p><strong>Student ID:</strong> STD{{ user.student.id|stringformat:"03d" }}</p>
+                <p><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Phone:</strong> {{ user.student.phone }}</p>
+                {% if user.student.batch %}
+                    <p><strong>Course:</strong> {{ user.student.batch.course }}</p>
+                    <p><strong>Batch:</strong> {{ user.student.batch.name }}</p>
+                {% else %}
+                    <p><strong>Course:</strong> -</p>
+                {% endif %}
+                <p><strong>ID Issued on:</strong> {% if id_card %}{{ id_card.issued_at|date:"d M, Y" }}{% else %}-{% endif %}</p>
+            </div>
+
+            <!-- Student photo -->
+            {% if user.student.profile_image %}
+                <img src="{{ user.student.profile_image.url }}" class="photo" alt="Student Photo">
+            {% else %}
+                <div class="photo" style="background:#ccc; text-align:center; line-height:115px;">No Photo</div>
+            {% endif %}
+        </div>
+
+        <!-- Signature -->
+        <div class="signature">
+            <div class="signature-line"></div>
+            <span>Academy Head</span>
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+
+</body>
+</html>

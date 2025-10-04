@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Create Exam{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Create Exam: {{ batch.name }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Create Exam</button>
+        <a href="{% url 'trainer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

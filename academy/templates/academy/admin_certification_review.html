@@ -1,0 +1,25 @@
+{% extends "academy/base.html" %}
+{% block title %}Admin Certification Review{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Certification Review: {{ cert.student.first_name }} {{ cert.student.last_name }}</h2>
+
+    <p>Overall %: {{ cert.overall_percent }}%</p>
+    <p>Attendance: {{ cert.student.attendance_percent }}%</p>
+    <p>Fees Cleared: {% if cert.eligible %}✅{% else %}❌{% endif %}</p>
+    <p>Trainer Approved: {% if cert.approved_by_trainer %}✅{% else %}❌{% endif %}</p>
+    <p>Trainer Remarks: {{ cert.trainer_remarks }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="admin_remarks" class="form-label">Admin Remarks</label>
+            <textarea name="admin_remarks" class="form-control" rows="3">{{ cert.admin_remarks }}</textarea>
+        </div>
+        <button type="submit" name="action" value="approve" class="btn btn-success">Approve & Issue</button>
+        <button type="submit" name="action" value="reject" class="btn btn-danger">Reject</button>
+        <a href="{% url 'admin_certification_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

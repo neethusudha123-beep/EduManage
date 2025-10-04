@@ -1,0 +1,76 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Student ID Cards{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Student ID Cards</h2>
+
+    <!-- Optional: Show unissued count badge -->
+    {% if unissued_idcards_count is not None %}
+        <p>
+            ID Cards Pending Issuance:
+            {% if unissued_idcards_count == 0 %}
+                <span class="badge bg-success">✅ All Issued</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">⏳ {{ unissued_idcards_count }} Pending</span>
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Issued At</th>
+                <th>Issued By</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for idcard in idcards %}
+                <tr>
+                    <!-- Student Name -->
+                    <td>{{ idcard.student.get_full_name|default:idcard.student.username }}</td>
+
+                    <!-- Student Email -->
+                    <td>{{ idcard.student.email }}</td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if idcard.is_issued %}
+                            <span class="badge bg-success">✅ Issued</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">❌ Not Issued</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Issued At -->
+                    <td>
+                        {% if idcard.is_issued and idcard.issued_at %}
+                            {{ idcard.issued_at|date:"d M Y H:i" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <!-- Issued By -->
+                    <td>
+                        {% if idcard.is_issued and idcard.issued_by %}
+                            {{ idcard.issued_by.get_full_name|default:idcard.issued_by.username }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No ID cards found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "academy/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Assign Lead: {{ lead.name }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="telecaller">Select Telecaller</label>
+            <select name="telecaller" id="telecaller" class="form-select">
+                {% for t in telecallers %}
+                    <option value="{{ t.id }}">{{ t.name }} ({{ t.email }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Assign</button>
+    </form>
+</div>
+{% endblock %}

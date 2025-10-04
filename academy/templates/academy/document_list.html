@@ -1,0 +1,55 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>All Student Documents</h2>
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Student</th>
+                <th>Documents</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student_doc in students_documents %}
+                <tr>
+                    <td>{{ student_doc.student.username }}</td>
+                    <td>
+                        {% for doc in student_doc.documents %}
+                            <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary mb-1" target="_blank">
+                                {{ doc.document_type }}
+                            </a>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if student_doc.all_verified %}
+                            <span class="badge bg-success">✅ All Verified</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">⏳ Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% for doc in student_doc.documents %}
+                            {% if not doc.is_verified %}
+                                <a href="{% url 'verify_document' doc.id %}" class="btn btn-sm btn-success mb-1">
+                                    Verify {{ doc.document_type }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if student_doc.all_verified %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">No documents uploaded yet.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

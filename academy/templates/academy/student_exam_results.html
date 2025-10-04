@@ -1,0 +1,30 @@
+{% extends "academy/base.html" %}
+{% block title %}Exam Results{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Exam Results</h3>
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Exam</th>
+                <th>Marks</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td>{{ result.exam.exam_type }}</td>
+                <td>{{ result.marks_obtained }}</td>
+                <td>{{ result.grade }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">No exam results found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

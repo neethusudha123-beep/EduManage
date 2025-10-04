@@ -1,0 +1,34 @@
+{% extends "academy/base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>👤 Profile & Settings</h2>
+  <hr>
+
+  <p><b>Username:</b> {{ user.username }}</p>
+  <p><b>Email:</b> {{ user.email }}</p>
+  <p><b>Role:</b> {{ role }}</p>
+
+  {% if role == "BDM" %}
+    <h4>📊 BDM Details</h4>
+    <p>Leads Managed: {{ user.lead_set.count }}</p>
+    <p>Payments Overseen: {{ user.payment_set.count }}</p>
+  {% elif role == "Trainer" %}
+    <h4>🎓 Trainer Details</h4>
+    <p>Total Batches: {{ user.trainer.batches.count }}</p>
+    <p>Total Students: {{ user.trainer.students.count }}</p>
+  {% elif role == "Student" %}
+    <h4>📖 Student Details</h4>
+    <p>Course: {{ user.student.course }}</p>
+    <p>Batch: {{ user.student.batch }}</p>
+    <p>Trainer: {{ user.student.trainer }}</p>
+  {% elif role == "Counselor" %}
+    <h4>📞 Counselor Details</h4>
+    <p>Leads Assigned: {{ user.counselor.lead.count }}</p>
+    <p>Follow-ups Done: {{ user.counselor.followup.count }}</p>
+  {% endif %}
+
+  <hr>
+  <h4>🔑 Account Settings</h4>
+  <a href="{% url 'password_change' %}" class="btn btn-warning">Change Password</a>
+</div>
+{% endblock %}

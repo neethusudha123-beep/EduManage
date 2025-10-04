@@ -1,0 +1,47 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-warning text-white">
+            {% if book %}✏️ Edit Book{% else %}📚 Issue New Book{% endif %}
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="id_student" class="form-label">Student</label>
+                    <select name="student" id="id_student" class="form-select">
+                        {% for s in form.student.field.queryset %}
+                            <option value="{{ s.id }}" {% if form.student.value == s.id %}selected{% endif %}>
+                                {{ s.user.get_full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_title" class="form-label">Book Title</label>
+                    <input type="text" name="title" id="id_title" class="form-control" value="{{ form.title.value|default:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_issue_date" class="form-label">Issue Date</label>
+                    <input type="date" name="issue_date" id="id_issue_date" class="form-control" value="{{ form.issue_date.value|default:'' }}">
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_return_date" class="form-label">Return Date</label>
+                    <input type="date" name="return_date" id="id_return_date" class="form-control" value="{{ form.return_date.value|default:'' }}">
+                </div>
+
+                <button type="submit" class="btn btn-success">✅ Save</button>
+                <a href="{% url 'books_issued_list' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "academy/base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>📊 Reports & Analytics</h2>
+  <hr>
+
+  <h4>Lead Conversion</h4>
+  <p>Total Leads: {{ total_leads }}</p>
+  <p>Converted Leads: {{ converted_leads }}</p>
+  <p>Conversion Rate: {{ conversion_rate }}%</p>
+
+  <h4>Admissions</h4>
+  <p>Total Students: {{ total_students }}</p>
+  <p>New Students This Month: {{ new_students }}</p>
+
+  <h4>Payments</h4>
+  <p>Total Collected: ₹{{ total_collected }}</p>
+  <p>Total Pending: ₹{{ total_pending }}</p>
+  <p>Payments Count: {{ payment_count }}</p>
+
+  <h4>Academic Progress</h4>
+  <p>Average Attendance: {{ avg_attendance }}%</p>
+  <p>Average Feedback Rating: {{ avg_feedback }}/5</p>
+
+  <h4>Telecaller Performance</h4>
+  <table class="table table-striped">
+    <tr><th>Telecaller</th><th>Leads Handled</th><th>Follow-ups</th></tr>
+    {% for t in telecaller_performance %}
+      <tr>
+        <td>{{ t.name }}</td>
+        <td>{{ t.leads_handled }}</td>
+        <td>{{ t.followups_done }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3">No telecaller data</td></tr>
+    {% endfor %}
+  </table>
+
+  <h4>Trainer Performance</h4>
+  <table class="table table-striped">
+    <tr><th>Trainer</th><th>Batches</th><th>Students</th><th>Avg Feedback</th></tr>
+    {% for t in trainer_performance %}
+      <tr>
+        <td>{{ t.first_name }} {{ t.last_name }}</td>
+        <td>{{ t.total_batches }}</td>
+        <td>{{ t.total_students }}</td>
+        <td>{{ t.avg_feedback|default:"-" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">No trainer data</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

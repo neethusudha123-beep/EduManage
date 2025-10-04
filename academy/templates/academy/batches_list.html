@@ -1,0 +1,33 @@
+{% extends "academy/base.html" %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<h2>Batches</h2>
+<a href="{% url 'add_batch' %}" class="btn btn-success mb-3">+ Add Batch</a>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Course</th>
+      <th>Trainer</th>
+      <th>Schedule</th>
+      <th>Total Fee</th>  <!-- 🔹 New column -->
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for batch in batches %}
+    <tr>
+      <td>{{ batch.name }}</td>
+      <td>{{ batch.course }}</td>
+      <td>{{ batch.trainer.first_name }} {{ batch.trainer.last_name }}</td>
+      <td>{{ batch.schedule }}</td>
+      <td>₹{{ batch.fees_amount }}</td>  <!-- 🔹 Show total fee -->
+      <td>
+        <a href="{% url 'edit_batch' batch.id %}" class="btn btn-sm btn-primary">Edit</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

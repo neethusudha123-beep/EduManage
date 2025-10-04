@@ -1,0 +1,57 @@
+{% extends "academy/base.html" %}
+{% block title %}Leave Request{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Page Header -->
+    <h2>Apply for Leave</h2>
+
+    <!-- Leave Request Form -->
+    <form method="post" class="mb-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    <hr>
+
+    <!-- Past Leave Requests -->
+    <h3>My Past Requests</h3>
+    <table class="table table-bordered table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Role</th>
+                <th>Reason</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.role }}</td>
+                <td>{{ req.reason }}</td>
+                <td>{{ req.from_date|date:"M d, Y" }}</td>
+                <td>{{ req.to_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if req.status == "Approved" %}
+                        <span class="badge bg-success">Approved</span>
+                    {% elif req.status == "Rejected" %}
+                        <span class="badge bg-danger">Rejected</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No leave requests submitted yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}

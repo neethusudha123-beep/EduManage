@@ -1,0 +1,58 @@
+<!-- academy/templates/academy/lms_content_list.html -->
+{% extends "academy/base.html" %}
+{% block title %}LMS Content List{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">🎓 LMS Content</h2>
+        <a href="{% url 'lms_content_add' %}" class="btn btn-success">
+            ➕ Add New Content
+        </a>
+    </div>
+
+    {% if lms_contents %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle shadow-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Batch</th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">File</th>
+                        <th scope="col">Uploaded At</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for content in lms_contents %}
+                    <tr>
+                        <td>{{ content.batch.name }}</td>
+                        <td class="fw-bold">{{ content.title }}</td>
+                        <td>{{ content.description|truncatewords:12 }}</td>
+                        <td>
+                            {% if content.file %}
+                                <a href="{{ content.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    📄 View
+                                </a>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ content.uploaded_at|date:"d M Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'lms_content_edit' content.id %}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                            <a href="{% url 'lms_content_delete' content.id %}" class="btn btn-sm btn-danger">🗑 Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info mt-3">
+            No LMS content added yet.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

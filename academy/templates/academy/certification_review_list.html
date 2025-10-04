@@ -1,0 +1,70 @@
+{% extends "academy/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Certification Reviews</h2>
+
+    <!-- Pending -->
+    <h4 class="mt-3">🟡 Pending Reviews</h4>
+    {% if pending_reviews %}
+        <ul class="list-group mb-4">
+            {% for cert in pending_reviews %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
+                    {% if cert.eligible %}
+                        <span class="badge bg-success ms-2">Eligible</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">Not Eligible</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'certification_review' cert.student.id %}" class="btn btn-sm btn-primary">
+                    Review
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">No students pending certification review.</p>
+    {% endif %}
+
+    <!-- Reviewed -->
+    <h4>✅ Reviewed Students (Waiting for Admin)</h4>
+    {% if reviewed %}
+        <ul class="list-group mb-4">
+            {% for cert in reviewed %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
+                    {% if cert.eligible %}
+                        <span class="badge bg-success ms-2">Eligible</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">Not Eligible</span>
+                    {% endif %}
+                </div>
+                <span class="text-muted">Trainer approved</span>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">No reviewed certifications yet.</p>
+    {% endif %}
+
+    <!-- Issued -->
+    <h4>🏆 Issued Certificates</h4>
+    {% if issued %}
+        <ul class="list-group">
+            {% for cert in issued %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
+                    <span class="badge bg-info ms-2">Issued on {{ cert.issued_on }}</span>
+                </div>
+                <span class="text-success fw-bold">✔ Certificate Issued</span>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">No certificates issued yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

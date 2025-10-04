@@ -1,0 +1,17 @@
+{% extends "academy/base.html" %}
+{% block title %}Request Course Extension - {{ batch.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Request Course Extension for Batch: {{ batch.name }}</h2>
+    <p><strong>Course:</strong> {{ batch.course }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary">Submit Request</button>
+        <a href="{% url 'lesson_plan_detail' batch.id %}" class="btn btn-secondary">Back to Lesson Plan</a>
+    </form>
+</div>
+{% endblock %}

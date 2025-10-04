@@ -1,0 +1,36 @@
+{% extends "academy/base.html" %}
+{% block title %}Leave Review{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Pending Leave Requests</h2>
+
+    {% if leaves %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Reason</th>
+                <th>Dates</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for leave in leaves %}
+            <tr>
+                <td>{{ leave.student.first_name }} {{ leave.student.last_name }}</td>
+                <td>{{ leave.reason }}</td>
+                <td>{{ leave.start_date }} → {{ leave.end_date }}</td>
+                <td>
+                    <a href="{% url 'leave_review' leave.id 'Approved' %}" class="btn btn-success btn-sm">Approve</a>
+                    <a href="{% url 'leave_review' leave.id 'Rejected' %}" class="btn btn-danger btn-sm">Reject</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No leave requests pending review.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "academy/base.html" %}
+
+{% block content %}
+<h2>{{ trainer_user.first_name }}'s Courses</h2>
+
+{% if batches %}
+    <div class="list-group">
+        {% for batch in batches %}
+            <div class="list-group-item mb-2 shadow-sm">
+                <h5 class="mb-1">
+                    {{ batch.course }} - {{ batch.name }}
+                    {% if batch.subject %}
+                        ({{ batch.subject }})
+                    {% endif %}
+                </h5>
+                <p class="mb-1">
+                    {% if batch.schedule %}
+                        <strong>Schedule:</strong> {{ batch.schedule }}
+                    {% endif %}
+                    {% if batch.start_date and batch.end_date %}
+                        <br><strong>Duration:</strong> {{ batch.start_date|date:"d M, Y" }} – {{ batch.end_date|date:"d M, Y" }}
+                    {% endif %}
+                </p>
+                <a href="{% url 'lesson_plan_detail' batch.id %}" class="btn btn-sm btn-primary">View Lesson Plan</a>
+                <a href="{% url 'trainer_attendance_list' batch.id %}" class="btn btn-sm btn-dark">View Attendance</a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>No courses assigned yet.</p>
+{% endif %}
+{% endblock %}

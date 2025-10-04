@@ -1,0 +1,85 @@
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Invoice</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; font-family: Arial, sans-serif; background: #f4f4f4; }
+        .invoice-card {
+            max-width: 800px;
+            margin: auto;
+            border: 1px solid #dee2e6;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+        .table th { background-color: #f8f9fa; }
+        .balance { color: red; font-weight: bold; }
+        .no-print { margin-top: 20px; }
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-card">
+    <!-- Header -->
+    <h2 class="text-center mb-4">{{ academy_name }} - Payment Invoice</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-4"><strong>Invoice ID:</strong> {{ payment.id }}</div>
+        <div class="col-md-4"><strong>Date:</strong> {{ payment.date_paid|date:"d M, Y" }}</div>
+        <div class="col-md-4">
+            <strong>Status:</strong>
+            {% if payment.status == "validated" %}
+                <span class="badge bg-success">Validated</span>
+            {% else %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Student Info -->
+    <hr>
+    <h5 class="mb-3">Student Details</h5>
+    <p><strong>Name:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+    <p><strong>Batch:</strong> {{ batch.name }}</p>
+    <p><strong>Course:</strong> {{ batch.course }}</p>
+    <p><strong>Batch Fee:</strong> ₹{{ batch.fees_amount }}</p>
+
+    <!-- Payment Info -->
+    <hr>
+    <h5 class="mb-3">Payment Details</h5>
+    <table class="table table-bordered">
+        <tr>
+            <th>Payment Type</th>
+            <td>{{ payment.payment_type }}</td>
+        </tr>
+        <tr>
+            <th>Amount Paid</th>
+            <td>₹{{ payment.amount_paid }}</td>
+        </tr>
+        <tr>
+            <th>Balance Before Payment</th>
+            <td>₹{{ balance_before }}</td>
+        </tr>
+        <tr>
+            <th>Balance After Payment</th>
+            <td {% if balance_after > 0 %}class="balance"{% endif %}>₹{{ balance_after }}</td>
+        </tr>
+        <tr>
+            <th>Total Paid Till Now</th>
+            <td>₹{{ total_paid_till_now }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="text-center no-print">
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print / Save as PDF</button>
+</div>
+
+</body>
+</html>

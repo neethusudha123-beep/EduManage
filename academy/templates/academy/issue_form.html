@@ -1,0 +1,58 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ title }}</h2>
+    <hr>
+
+    <form method="post" class="card p-4 shadow-sm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <!-- Title -->
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            {{ form.title }}
+        </div>
+
+        <!-- Category -->
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+        </div>
+
+        <!-- Status -->
+        <div class="mb-3">
+            <label class="form-label">Status</label>
+            {{ form.status }}
+        </div>
+
+        <!-- Resolution Notes -->
+        <div class="mb-3">
+            <label class="form-label">Resolution Notes</label>
+            {{ form.resolution_notes }}
+        </div>
+
+        <!-- Resolved At (read-only) -->
+        {% if form.instance.resolved_at %}
+        <div class="mb-3">
+            <label class="form-label">Resolved At</label>
+            <input type="text" class="form-control" value="{{ form.instance.resolved_at|date:'d M, Y H:i' }}" readonly>
+        </div>
+        {% endif %}
+
+        <!-- Buttons -->
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'issues_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Certification{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Certification Details</h3>
+    {% if certification %}
+        <p><strong>Certificate Status:</strong> {{ certification.status }}</p>
+        <p><strong>Issued Date:</strong> {{ certification.issued_date|date:"d M, Y" }}</p>
+    {% else %}
+        <p class="text-muted">No certification details available yet.</p>
+    {% endif %}
+    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Back</a>
+</div>
+{% endblock %}

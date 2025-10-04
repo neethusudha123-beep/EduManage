@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Apply Leave{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Apply Leave</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit Leave</button>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

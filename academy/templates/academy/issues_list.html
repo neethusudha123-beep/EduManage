@@ -1,0 +1,40 @@
+{% extends "academy/base.html" %}
+
+
+{% block content %}
+<h2>All Student Issues</h2>
+<a href="{% url 'issue_create' %}" class="btn btn-primary mb-3">Log New Issue</a>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th>Resolved At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for issue in issues %}
+    <tr>
+        <td>{{ issue.student.get_full_name }}</td>
+        <td>{{ issue.category }}</td>
+        <td>{{ issue.description }}</td>
+        <td>{{ issue.status }}</td>
+        <td>{{ issue.created_at|date:"d M, Y H:i" }}</td>
+        <td>{{ issue.resolved_at|default:"-"|date:"d M, Y H:i" }}</td>
+        <td>
+            <a href="{% url 'issue_update' issue.pk %}" class="btn btn-sm btn-warning">Update</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7" class="text-center">No student issues reported.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+</table>
+{% endblock %}

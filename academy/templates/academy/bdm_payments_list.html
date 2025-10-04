@@ -1,0 +1,30 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}BDM - Payments{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Students Payments</h2>
+
+    <div class="row g-4">
+        {% for student in students %}
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 rounded-3 h-100">
+                    <div class="card-body text-center">
+                        <h5>{{ student.first_name }} {{ student.last_name }}</h5>
+                        <a href="{% url 'payments_list' %}?student_id={{ student.id }}" class="btn btn-success btn-sm mt-2 w-100">View Payments</a>
+                        <a href="{% url 'payment_add' student.id %}" class="btn btn-primary btn-sm mt-2 w-100">+ Add Payment</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <p class="text-muted text-center">No students found.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'bdm_dashboard' %}" class="btn btn-secondary mt-4">Back to Dashboard</a>
+</div>
+{% endblock %}

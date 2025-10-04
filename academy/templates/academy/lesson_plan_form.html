@@ -1,0 +1,29 @@
+{% extends "academy/base.html" %}
+{% block title %}Edit Lesson Plan - {{ batch.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Edit Lesson Plan for Batch: {{ batch.name }}</h2>
+    <p><strong>Course:</strong> {{ batch.course|default:"Not assigned" }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Syllabus -->
+        <div class="mb-3">
+            <label for="id_syllabus" class="form-label"><strong>Syllabus:</strong></label>
+            {{ form.syllabus }}
+        </div>
+
+        <!-- Total Sessions -->
+        <div class="mb-3">
+            <label for="id_total_sessions" class="form-label"><strong>Total Sessions:</strong></label>
+            {{ form.total_sessions }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Lesson Plan</button>
+    </form>
+
+</div>
+{% endblock %}

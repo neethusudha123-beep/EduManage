@@ -1,0 +1,17 @@
+{% extends "academy/base.html" %}
+{% block title %}Admin Approval{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Admin Approval: {{ student.first_name }} {{ student.last_name }}</h2>
+    <p>Eligible: {% if cert.eligible %}✅{% else %}❌{% endif %}</p>
+    <p>Trainer Approval: {% if cert.approved_by_trainer %}✅{% else %}⏳ Pending{% endif %}</p>
+    <p>Overall Percentage: {{ cert.overall_percent }}%</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Approve</button>
+    </form>
+</div>
+{% endblock %}

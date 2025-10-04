@@ -1,0 +1,23 @@
+{% extends "academy/base.html" %}
+
+{% block title %}Enrollment Status{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Enrollment Letter</h2>
+
+    {% if letter %}
+        {% if letter.is_signed %}
+            <p class="text-success">
+                ✅ You have already signed the enrollment letter on
+                {{ letter.signed_at|date:"d M, Y H:i" }}.
+            </p>
+        {% else %}
+            <p class="text-warning">⚠️ Enrollment letter is generated but not signed yet.</p>
+            <a href="{% url 'confirm_enrollment' %}" class="btn btn-primary">Sign Now</a>
+        {% endif %}
+    {% else %}
+        <p class="text-danger">Enrollment letter is not available yet. Please wait until your documents are verified.</p>
+    {% endif %}
+</div>
+{% endblock %}

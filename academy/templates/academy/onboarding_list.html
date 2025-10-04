@@ -1,0 +1,55 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Onboarding List{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+
+  <h2 class="mb-4">Onboarding List</h2>
+  <table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th>Name</th>
+        <th>Documents</th>
+        <th>Enrollment Letter</th>
+        <th>ID Card</th>
+        <th>PDC Collected</th>
+        <th class="text-center">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr>
+        <td>{{ student.first_name }} {{ student.last_name }}</td>
+
+        <!-- Conditional color for pending/completed -->
+        <td class="{% if student.onboarding.documents_collected %}text-success{% else %}text-danger{% endif %}">
+          {{ student.onboarding.documents_collected|yesno:"✅,❌" }}
+        </td>
+        <td class="{% if student.onboarding.enrollment_letter_issued %}text-success{% else %}text-danger{% endif %}">
+          {{ student.onboarding.enrollment_letter_issued|yesno:"✅,❌" }}
+        </td>
+        <td class="{% if student.onboarding.id_card_issued %}text-success{% else %}text-danger{% endif %}">
+          {{ student.onboarding.id_card_issued|yesno:"✅,❌" }}
+        </td>
+        <td class="{% if student.onboarding.pdc_collected %}text-success{% else %}text-danger{% endif %}">
+          {{ student.onboarding.pdc_collected|yesno:"✅,❌" }}
+        </td>
+
+        <td class="text-center">
+          <a href="{% url 'manage_onboarding' student.id %}" class="btn btn-sm btn-primary">
+            Manage
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">No students found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+{% endblock %}

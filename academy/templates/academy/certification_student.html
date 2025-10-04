@@ -1,0 +1,67 @@
+{% extends "academy/base.html" %}
+
+{% block title %}My Certification{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Certification Details</h2>
+
+    {% if cert %}
+        <p><strong>Overall Percentage:</strong> {{ cert.overall_percent }}%</p>
+        <p><strong>Attendance:</strong> {{ attendance_percent }}%</p>
+        <p><strong>Fees Cleared:</strong>
+            {% if fees_cleared %} ✅ {% else %} ❌ {% endif %}
+            (₹{{ total_paid_for_cert }} / ₹{{ batch_fee }})
+        </p>
+        <p><strong>Eligible:</strong>
+            {% if cert.eligible %} ✅ {% else %} ❌ {% endif %}
+        </p>
+        <p><strong>Trainer Approval:</strong>
+            {% if cert.approved_by_trainer %} ✅ {% else %} ⏳ Pending {% endif %}
+        </p>
+        <p><strong>Admin Approval:</strong>
+            {% if cert.approved_by_admin %} ✅ {% else %} ⏳ Pending {% endif %}
+        </p>
+        <p><strong>Trainer Remarks:</strong> {{ cert.trainer_remarks|default:"--" }}</p>
+        <p><strong>Admin Remarks:</strong> {{ cert.admin_remarks|default:"--" }}</p>
+
+        <hr>
+        <h4>Exam Results</h4>
+        {% if results %}
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Exam</th>
+                        <th>Marks Obtained</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                        <tr>
+                            <td>{{ r.exam.exam_type }}</td>
+                            <td>{{ r.marks_obtained }}</td>
+                            <td>{{ r.grade }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No exam results available yet.</p>
+        {% endif %}
+
+        <hr>
+        <p><strong>Certificate Status:</strong>
+            {% if cert.issued %}
+                ✅ Issued on {{ cert.issued_on }}
+                <a href="{% url 'certificate_download' cert.id %}" class="btn btn-sm btn-primary">Download</a>
+            {% else %}
+                ⏳ Not Issued
+            {% endif %}
+        </p>
+
+    {% else %}
+        <p>No certification record found.</p>
+    {% endif %}
+</div>
+{% endblock %}

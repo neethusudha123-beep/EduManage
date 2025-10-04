@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Add Placement Activity{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Add Placement Activity: {{ student.first_name }} {{ student.last_name }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Add Activity</button>
+        <a href="{% url 'placement_activity_list' student.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

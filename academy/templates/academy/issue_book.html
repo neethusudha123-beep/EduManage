@@ -1,0 +1,26 @@
+{% extends "academy/base.html" %}
+{% block title %}Issue Book{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>📚 Issue Book</h3>
+    <form method="post" class="mt-3">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="student" class="form-label">Select Student</label>
+            <select name="student" id="student" class="form-select">
+                {% for student in students %}
+                    <option value="{{ student.id }}">{{ student.user.get_full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="title" class="form-label">Book Title</label>
+            <input type="text" name="title" id="title" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Issue Book</button>
+    </form>
+</div>
+{% endblock %}

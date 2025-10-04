@@ -1,0 +1,54 @@
+{% extends "academy/base.html" %}
+{% block title %}Lesson Plan - {{ batch.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Lesson Plan Header -->
+    <h2>Lesson Plan for Batch: {{ batch.name }}</h2>
+    <p><strong>Course:</strong> {{ batch.course|default:"Not assigned" }}</p>
+    <p><strong>Total Sessions:</strong> {{ lesson_plan.total_sessions|default:"Not set yet" }}</p>
+
+    <!-- Buttons -->
+    <div class="mb-3">
+        <a href="{% url 'lesson_plan_edit' batch.id %}" class="btn btn-warning">
+            Edit Lesson Plan
+        </a>
+        <a href="{% url 'lesson_progress_add' batch.id %}" class="btn btn-success">
+            Add Lesson Progress
+        </a>
+    </div>
+
+    <!-- Syllabus -->
+    <h3 class="mt-4">Syllabus</h3>
+    <p>{{ lesson_plan.syllabus|linebreaks|default:"Not set yet" }}</p>
+
+    <!-- Lesson Progress Table -->
+    <h3 class="mt-4">Lesson Progress</h3>
+    {% if progress_list %}
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Topic</th>
+                    <th>Notes</th>
+                    <th>Updated By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for progress in progress_list %}
+                <tr>
+                    <td>{{ progress.date|date:"d M Y" }}</td>
+                    <td>{{ progress.topic }}</td>
+                    <td>{{ progress.notes|linebreaks }}</td>
+                    <td>{{ progress.trainer.user.get_full_name|default:"Unknown" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-muted">No lesson progress recorded yet.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

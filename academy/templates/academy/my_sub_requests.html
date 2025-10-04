@@ -1,0 +1,49 @@
+{% extends "academy/base.html" %}
+{% block title %}My Substitute Requests{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>My Substitute Requests</h2>
+
+  {% if subreqs %}
+  <table class="table table-bordered table-striped mt-3">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Batch</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in subreqs %}
+      <tr>
+        <td>{{ s.date }}</td>
+        <td>{{ s.batch }}</td>
+        <td>{{ s.reason }}</td>
+        <td>
+          {% if s.is_completed %}
+            <span class="badge bg-success">Completed</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if not s.is_completed %}
+            <a href="{% url 'complete_substitute_request' s.id %}" class="btn btn-sm btn-success">Mark Completed</a>
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="mt-3">No substitute requests yet.</p>
+  {% endif %}
+
+  <a href="{% url 'create_substitute_request' %}" class="btn btn-primary mt-2">+ New Request</a>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!-- ================= Lesson Plan ================= -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        📘 Lesson Plan
+    </div>
+    <div class="card-body">
+        {% if lesson_plan %}
+            <p><strong>Syllabus:</strong> {{ lesson_plan.syllabus|linebreaks }}</p>
+            <p><strong>Sessions:</strong> {{ sessions_covered }} / {{ lesson_plan.total_sessions }}</p>
+            <p><strong>Progress:</strong> {{ progress_percent }}%</p>
+
+            <!-- Optional: Progress bar -->
+            <div class="progress" style="height: 20px;">
+              <div class="progress-bar bg-success" role="progressbar"
+                   style="width: {{ progress_percent }}%;"
+                   aria-valuenow="{{ progress_percent }}"
+                   aria-valuemin="0" aria-valuemax="100">
+                   {{ progress_percent }}%
+              </div>
+            </div>
+        {% else %}
+            <p>No lesson plan available.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ================= Recent Progress ================= -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        📈 Recent Progress Updates
+    </div>
+    <div class="card-body">
+        {% if progress_entries %}
+            <ul class="list-group">
+                {% for progress in progress_entries %}
+                    <li class="list-group-item">
+                        <strong>{{ progress.date|date:"M d, Y" }}</strong> - {{ progress.topic }}
+                        <br>
+                        <small class="text-muted">
+                            Updated by {{ progress.trainer.user.get_full_name }}
+                        </small>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted">No progress updates available yet.</p>
+        {% endif %}
+    </div>
+</div>

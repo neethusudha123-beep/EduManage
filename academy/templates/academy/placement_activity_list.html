@@ -1,0 +1,41 @@
+{% extends "academy/base.html" %}
+{% block title %}Placement Activities{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Placement Activities: {{ student.first_name }} {{ student.last_name }}</h2>
+
+    {% if activities %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Drive Date</th>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.drive_date|date:"d M Y" }}</td>
+                <td>{{ activity.company }}</td>
+                <td>{{ activity.role }}</td>
+                <td>{{ activity.status }}</td>
+                <td>
+                    {% if activity.notes %}
+                        {{ activity.notes }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No placement activities recorded yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}New Substitute Request{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Create Substitute Request</h2>
+  <form method="post" class="mt-3">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <a href="{% url 'my_substitute_requests' %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
