@@ -389,7 +389,7 @@ def lead_detail(request, lead_id):
     followups = lead.followups.all().order_by('-date')  # latest first
     return render(request, "academy/lead_detail.html", {"lead": lead, "followups": followups})
 
-
+#followup
 @login_required
 @user_passes_test(lambda u: hasattr(u, 'bdm') or hasattr(u, 'counselor'))
 def add_followup(request, lead_id):
