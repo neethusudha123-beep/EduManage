@@ -1,0 +1,109 @@
+{% extends "academy/base.html" %}
+{% block title %}Student Lesson Progress - {{ batch.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Header -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Student Lesson Progress</h2>
+        <h5 class="text-muted">{{ batch.course }} - {{ batch.name }}</h5>
+    </div>
+
+    <!-- Overall Batch Progress Card -->
+    <div class="card shadow-sm mb-4 mx-auto" style="max-width: 700px;">
+        <div class="card-body text-center">
+            <h5 class="card-title mb-3 fw-bold">Overall Batch Progress</h5>
+            <div class="progress" style="height: 30px;">
+                <div class="progress-bar
+                    {% if overall_progress_percent < 50 %}
+                        bg-danger
+                    {% elif overall_progress_percent < 80 %}
+                        bg-warning
+                    {% else %}
+                        bg-success
+                    {% endif %}"
+                    style="width: {{ overall_progress_percent }}%; font-weight: bold;">
+                    {{ overall_progress_percent }}%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Progress Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title mb-3 fw-bold text-center">Students Progress</h5>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Lesson Progress</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td class="text-start ps-4">{{ student.first_name }} {{ student.last_name }}</td>
+                            <td style="min-width: 250px;">
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar
+                                        {% if student.lesson_progress_percent < 50 %}
+                                            bg-danger
+                                        {% elif student.lesson_progress_percent < 80 %}
+                                            bg-warning
+                                        {% else %}
+                                            bg-success
+                                        {% endif %}"
+                                        style="width: {{ student.lesson_progress_percent }}%;">
+                                    </div>
+                                </div>
+                                <span class="small mt-1 d-block">{{ student.lesson_progress_percent }}%</span>
+                            </td>
+                            <td>
+                                {% if student.lesson_progress_percent < 50 %}
+                                    🔴 Low
+                                {% elif student.lesson_progress_percent < 80 %}
+                                    🟡 Average
+                                {% else %}
+                                    🟢 Good
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-muted">No students found in this batch.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Optional CSS for better look -->
+<style>
+    .card {
+        border-radius: 15px;
+    }
+    .progress {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        font-weight: 600;
+        text-align: center;
+        line-height: 20px;
+    }
+    table.table-hover tbody tr:hover {
+        background-color: rgba(100, 149, 237, 0.1);
+    }
+    @media (max-width: 768px) {
+        .table-responsive {
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}

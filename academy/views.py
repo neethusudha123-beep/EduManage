@@ -6,7 +6,7 @@ from .models import Lead, FollowUp  # make sure FollowUp is imported
 from .forms import LeadForm, FollowUpForm,CounselorForm,OnboardingForm  # import FollowUpForm here
 
 from .models import BDM, Trainer, Student, Lead, Payment,Onboarding
-from .forms import LeadForm, StudentForm, PaymentForm
+from .forms import LeadForm, StudentForm, PaymentForm,OnlineClassForm
 from django import forms
 from .models import Batch, Attendance, Feedback, StudentIssue,StudentDocument,EnrollmentLetter,StudentIDCard,Telecaller,TrainerFeedback
 from .forms import BatchForm, AttendanceForm, FeedbackForm, StudentIssueForm,DocumentForm,CertificationAdminApprovalForm,TelecallerForm,TrainerFeedbackForm
@@ -314,12 +314,20 @@ def student_dashboard(request):
     # ---------------- Student Issues ----------------
     issues = StudentIssue.objects.filter(student=request.user).order_by('-created_at')
 
+    # ---------------- Placement Interest Form ----------------
+    # Show form only if certificate is approved by admin
+    if cert and cert.approved_by_admin:
+        pi, _ = PlacementInterest.objects.get_or_create(student=student_user)
+        placement_interest_form = PlacementInterestForm(instance=pi)
+    else:
+        placement_interest_form = None
     # ---------------- Context ----------------
     context = {
         "student_user": student_user,
         "document_status": document_status,
         "documents": documents,
         "letter": letter,
+        "enrollment_signed": enrollment_signed,
         "id_card": id_card,
         "id_card_status": id_card_status,
         "progress_percent": progress_percent,
@@ -341,11 +349,14 @@ def student_dashboard(request):
         "books": books,
         "cert_message": cert_message,
         "issues": issues,
+        "placement_interest_form": placement_interest_form,
+
     }
 
     return render(request, "academy/student_dashboard.html", context)
 
 # ----------------- CRUD: Leads -----------------
+######Inside leads generation##############
 
 @login_required
 @user_passes_test(is_bdm)
@@ -361,6 +372,37 @@ def add_lead(request):
     else:
         form = LeadForm()
     return render(request, "academy/lead_form.html", {"form": form})
+
+####################student enquiry section in home page(outside lead)##########
+def student_enquiry(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        course = request.POST.get("course")
+        message = request.POST.get("message")
+
+        # Get a default BDM (first one for now)
+        bdm = BDM.objects.first()
+
+        if not bdm:
+            messages.error(request, "❌ No BDM available. Please contact admin.", extra_tags="enquiry")
+            return redirect("home")
+
+        Lead.objects.create(
+            bdm=bdm,
+            name=name,
+            email=email,
+            phone=phone,
+            source="Website",
+            campaign=course if course else "General",
+            status="New"
+        )
+
+        messages.success(request, "✅ Your enquiry has been submitted successfully!", extra_tags="enquiry")
+        return redirect("home")
+
+    return redirect("home")
 
 @login_required
 @user_passes_test(is_bdm)
@@ -406,6 +448,40 @@ def add_followup(request, lead_id):
         form = FollowUpForm()
     return render(request, "academy/followup_form.html", {"form": form, "lead": lead})
 
+#################TEllecaller###############
+@login_required
+@user_passes_test(is_bdm)
+def add_telecaller(request):
+    if request.method == "POST":
+        form = TelecallerForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Telecaller added successfully!")
+            return redirect("bdm_dashboard")
+    else:
+        form = TelecallerForm()
+    return render(request, "academy/telecaller_form.html", {"form": form})
+
+@login_required
+@user_passes_test(is_bdm)
+def telecaller_list(request):
+    telecallers = Telecaller.objects.all()
+    return render(request, "academy/telecaller_list.html", {"telecallers": telecallers})
+
+
+@login_required
+def assign_lead(request, lead_id):
+    lead = get_object_or_404(Lead, id=lead_id)
+    telecallers = Telecaller.objects.all()  # list of telecallers to choose from
+
+    if request.method == "POST":
+        telecaller_id = request.POST.get("telecaller")
+        telecaller = get_object_or_404(Telecaller, id=telecaller_id)
+        lead.telecaller = telecaller
+        lead.save()
+        return redirect("leads_list")
+
+    return render(request, "academy/assign_lead.html", {"lead": lead, "telecallers": telecallers})
 
 
 # ----------------- CRUD: Students -----------------
@@ -525,25 +601,34 @@ def payments_list(request):
     return render(request, "academy/payments_list.html", {"payments": payments})
 
 
-
-
 @login_required
-def trainer_courses(request):
-    try:
-        trainer_user = Trainer.objects.get(email=request.user.email)
-    except Trainer.DoesNotExist:
-        messages.error(request, "Trainer profile not found.")
-        return redirect("home")
-
-    # Get batches linked to this trainer
-    batches = trainer_user.batches.all()  # using related_name="batches"
+@user_passes_test(is_bdm)
+def bdm_add_payment_page(request):
+    # List all students
+    students = Student.objects.all()
 
     context = {
-        "trainer_user": trainer_user,
-        "batches": batches,
-        "total_batches": batches.count(),
+        "students": students
     }
-    return render(request, "academy/trainer_courses.html", context)
+    return render(request, "academy/bdm_payments_list.html", context)
+
+# @login_required
+# def trainer_courses(request):
+#     try:
+#         trainer_user = Trainer.objects.get(email=request.user.email)
+#     except Trainer.DoesNotExist:
+#         messages.error(request, "Trainer profile not found.")
+#         return redirect("home")
+#
+#     # Get batches linked to this trainer
+#     batches = trainer_user.batches.all()  # using related_name="batches"
+#
+#     context = {
+#         "trainer_user": trainer_user,
+#         "batches": batches,
+#         "total_batches": batches.count(),
+#     }
+#     return render(request, "academy/trainer_courses.html", context)
 
 
 
@@ -574,7 +659,7 @@ def student_payments(request):
         "payments": payments,
     }
     return render(request, "academy/student_payments.html", context)
-###student add payment###
+###student add payment###############
 @login_required
 @user_passes_test(is_student)
 def add_balance_payment(request):
@@ -618,33 +703,33 @@ def student_profile(request):
 
     return render(request, "academy/student_profile.html", {"form": form, "student_user": student_user})
 
-#################TEllecaller####
-@login_required
-@user_passes_test(is_bdm)
-def add_telecaller(request):
-    if request.method == "POST":
-        form = TelecallerForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Telecaller added successfully!")
-            return redirect("bdm_dashboard")
-    else:
-        form = TelecallerForm()
-    return render(request, "academy/telecaller_form.html", {"form": form})
-
-@login_required
-def assign_lead(request, lead_id):
-    lead = get_object_or_404(Lead, id=lead_id)
-    telecallers = Telecaller.objects.all()  # list of telecallers to choose from
-
-    if request.method == "POST":
-        telecaller_id = request.POST.get("telecaller")
-        telecaller = get_object_or_404(Telecaller, id=telecaller_id)
-        lead.telecaller = telecaller
-        lead.save()
-        return redirect("leads_list")
-
-    return render(request, "academy/assign_lead.html", {"lead": lead, "telecallers": telecallers})
+# #################TEllecaller####
+# @login_required
+# @user_passes_test(is_bdm)
+# def add_telecaller(request):
+#     if request.method == "POST":
+#         form = TelecallerForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             messages.success(request, "Telecaller added successfully!")
+#             return redirect("bdm_dashboard")
+#     else:
+#         form = TelecallerForm()
+#     return render(request, "academy/telecaller_form.html", {"form": form})
+#
+# @login_required
+# def assign_lead(request, lead_id):
+#     lead = get_object_or_404(Lead, id=lead_id)
+#     telecallers = Telecaller.objects.all()  # list of telecallers to choose from
+#
+#     if request.method == "POST":
+#         telecaller_id = request.POST.get("telecaller")
+#         telecaller = get_object_or_404(Telecaller, id=telecaller_id)
+#         lead.telecaller = telecaller
+#         lead.save()
+#         return redirect("leads_list")
+#
+#     return render(request, "academy/assign_lead.html", {"lead": lead, "telecallers": telecallers})
 # @login_required
 # @user_passes_test(is_bdm)
 # def add_counselor(request):
@@ -663,33 +748,33 @@ def assign_lead(request, lead_id):
 
 
 # Only BDM can manage onboarding
-@login_required
-@user_passes_test(lambda u: hasattr(u, 'bdm'))
-def onboarding_list(request):
-    bdm_user = BDM.objects.get(user=request.user)
-    students = Student.objects.filter(bdm=bdm_user)
-    return render(request, 'academy/onboarding_list.html', {'students': students})
-
-@login_required
-@user_passes_test(lambda u: hasattr(u, 'bdm'))
-def manage_onboarding(request, student_id):
-    student = get_object_or_404(Student, id=student_id)
-    onboarding, created = Onboarding.objects.get_or_create(student=student)
-
-    if request.method == "POST":
-        form = OnboardingForm(request.POST, instance=onboarding)
-        if form.is_valid():
-            form.save()
-            messages.success(request, f"Onboarding updated for {student.first_name} {student.last_name}")
-            return redirect('onboarding_list')
-    else:
-        form = OnboardingForm(instance=onboarding)
-
-    return render(request, 'academy/onboarding_form.html', {'form': form, 'student': student})
-
-
+# @login_required
+# @user_passes_test(lambda u: hasattr(u, 'bdm'))
+# def onboarding_list(request):
+#     bdm_user = BDM.objects.get(user=request.user)
+#     students = Student.objects.filter(bdm=bdm_user)
+#     return render(request, 'academy/onboarding_list.html', {'students': students})
+#
+# @login_required
+# @user_passes_test(lambda u: hasattr(u, 'bdm'))
+# def manage_onboarding(request, student_id):
+#     student = get_object_or_404(Student, id=student_id)
+#     onboarding, created = Onboarding.objects.get_or_create(student=student)
+#
+#     if request.method == "POST":
+#         form = OnboardingForm(request.POST, instance=onboarding)
+#         if form.is_valid():
+#             form.save()
+#             messages.success(request, f"Onboarding updated for {student.first_name} {student.last_name}")
+#             return redirect('onboarding_list')
+#     else:
+#         form = OnboardingForm(instance=onboarding)
+#
+#     return render(request, 'academy/onboarding_form.html', {'form': form, 'student': student})
 
 
+
+#################BDM################
 # ----------------- Batches -----------------
 @login_required
 @user_passes_test(is_bdm)
@@ -722,55 +807,69 @@ def edit_batch(request, batch_id):
         form = BatchForm(instance=batch)
     return render(request, "academy/batch_form.html", {"form": form})
 
-# ----------------- Attendance -----------------#####delete part
+######trainer batch view##########
 @login_required
-@user_passes_test(is_bdm)
-def attendance_list(request, batch_id):
-    batch = get_object_or_404(Batch, id=batch_id)
-    attendance = batch.attendance.all()
-    return render(request, "academy/attendance_list.html", {"attendance": attendance, "batch": batch})
+@user_passes_test(lambda u: hasattr(u, "trainer"))
+def trainer_my_batches(request):
+    trainer_user = Trainer.objects.get(user=request.user)
+    batches = Batch.objects.filter(trainer=trainer_user)
 
-@login_required
-@user_passes_test(is_bdm)
-def add_attendance(request, batch_id):
-    batch = get_object_or_404(Batch, id=batch_id)
+    context = {
+        "trainer_user": trainer_user,
+        "batches": batches,
+    }
+    return render(request, "academy/trainer_batches.html", context)
 
-    if request.method == "POST":
-        form = AttendanceForm(request.POST)
-        if form.is_valid():
-            attendance = form.save(commit=False)
-            attendance.batch = batch  # assign batch explicitly
-            attendance.save()
-            return redirect("attendance_list", batch_id=batch.id)
-    else:
-        form = AttendanceForm()  # batch is already set in view
 
-    return render(request, "academy/attendance_form.html", {"form": form, "batch": batch})
-
-# ----------------- Feedback -----------------
-@login_required
-@user_passes_test(is_bdm)
-def feedback_list(request, batch_id):
-    batch = get_object_or_404(Batch, id=batch_id)
-    feedbacks = batch.feedbacks.all()
-    return render(request, "academy/feedback_list.html", {"feedbacks": feedbacks, "batch": batch})
-
-@login_required
-@user_passes_test(is_bdm)
-def add_feedback(request, batch_id):
-    batch = get_object_or_404(Batch, id=batch_id)
-
-    if request.method == "POST":
-        form = FeedbackForm(request.POST)
-        if form.is_valid():
-            feedback = form.save(commit=False)
-            feedback.batch = batch  # assign batch explicitly
-            feedback.save()
-            return redirect("feedback_list", batch_id=batch.id)
-    else:
-        form = FeedbackForm()
-
-    return render(request, "academy/feedback_form.html", {"form": form, "batch": batch})
+# # ----------------- Attendance -----------------#####delete part
+# @login_required
+# @user_passes_test(is_bdm)
+# def attendance_list(request, batch_id):
+#     batch = get_object_or_404(Batch, id=batch_id)
+#     attendance = batch.attendance.all()
+#     return render(request, "academy/attendance_list.html", {"attendance": attendance, "batch": batch})
+#
+# @login_required
+# @user_passes_test(is_bdm)
+# def add_attendance(request, batch_id):
+#     batch = get_object_or_404(Batch, id=batch_id)
+#
+#     if request.method == "POST":
+#         form = AttendanceForm(request.POST)
+#         if form.is_valid():
+#             attendance = form.save(commit=False)
+#             attendance.batch = batch  # assign batch explicitly
+#             attendance.save()
+#             return redirect("attendance_list", batch_id=batch.id)
+#     else:
+#         form = AttendanceForm()  # batch is already set in view
+#
+#     return render(request, "academy/attendance_form.html", {"form": form, "batch": batch})
+#
+# # ----------------- Feedback -----------------
+# @login_required
+# @user_passes_test(is_bdm)
+# def feedback_list(request, batch_id):
+#     batch = get_object_or_404(Batch, id=batch_id)
+#     feedbacks = batch.feedbacks.all()
+#     return render(request, "academy/feedback_list.html", {"feedbacks": feedbacks, "batch": batch})
+#
+# @login_required
+# @user_passes_test(is_bdm)
+# def add_feedback(request, batch_id):
+#     batch = get_object_or_404(Batch, id=batch_id)
+#
+#     if request.method == "POST":
+#         form = FeedbackForm(request.POST)
+#         if form.is_valid():
+#             feedback = form.save(commit=False)
+#             feedback.batch = batch  # assign batch explicitly
+#             feedback.save()
+#             return redirect("feedback_list", batch_id=batch.id)
+#     else:
+#         form = FeedbackForm()
+#
+#     return render(request, "academy/feedback_form.html", {"form": form, "batch": batch})
 
 # # ----------------- Student Issues -----------------
 # @login_required
@@ -791,7 +890,7 @@ def add_feedback(request, batch_id):
 #         form = StudentIssueForm()
 #     return render(request, "academy/issue_form.html", {"form": form})
 
-#######delete end####
+#######Trainer ####
 
 @login_required
 @user_passes_test(is_trainer)
@@ -800,14 +899,37 @@ def trainer_students_list(request):
     students = Student.objects.filter(trainer=trainer_user)
     return render(request, "academy/trainer_students_list.html", {"students": students})
 
+@login_required
+def trainer_courses(request):
+    try:
+        trainer_user = Trainer.objects.get(email=request.user.email)
+    except Trainer.DoesNotExist:
+        messages.error(request, "Trainer profile not found.")
+        return redirect("home")
+
+    # Get batches linked to this trainer
+    batches = trainer_user.batches.all()  # using related_name="batches"
+
+    context = {
+        "trainer_user": trainer_user,
+        "batches": batches,
+        "total_batches": batches.count(),
+    }
+    return render(request, "academy/trainer_courses.html", context)
 
 
 # ----------------- Reports & Analytics -----------------
-# ----------------- Reports & Analytics -----------------
+# ----------------- BDM -----------------
 
+
+from django.db.models import Sum, Avg, Count, Case, When, FloatField
+from django.utils.timezone import now
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import render
+from .models import Lead, Student, Payment, Attendance, TrainerFeedback, Telecaller, Trainer, Batch
 
 @login_required
-@user_passes_test(is_bdm)  # Only BDM should see full reports
+@user_passes_test(is_bdm)  # Only BDM can see full reports
 def reports_dashboard(request):
     today = now().date()
 
@@ -832,25 +954,31 @@ def reports_dashboard(request):
                 When(status="Present", then=1),
                 When(status="Absent", then=0),
                 default=None,
-                output_field=models.FloatField(),
+                output_field=FloatField(),
             )
         )
     )["avg"] or 0
     avg_attendance = round(avg_attendance * 100, 2)
 
-    avg_feedback = Feedback.objects.aggregate(Avg("rating"))["rating__avg"] or 0
+    avg_feedback = TrainerFeedback.objects.aggregate(Avg("rating"))["rating__avg"] or 0
 
     # --- Telecaller Performance ---
     telecaller_performance = Telecaller.objects.annotate(
-        leads_handled=Count("lead"),
-        followups_done=Count("followup"),
+        leads_handled=Count("lead", distinct=True),  # 'lead' is reverse FK from Lead.telecaller
+        followups_done=Count("lead__followups", distinct=True),  # related follow-ups
     )
 
     # --- Trainer Performance ---
     trainer_performance = Trainer.objects.annotate(
         total_batches=Count("batches", distinct=True),
         total_students=Count("students", distinct=True),
-        avg_feedback=Avg("students__feedbacks__rating"),
+        avg_feedback=Avg("students__trainer_feedbacks__rating"),
+    )
+
+    # --- Batch Performance ---
+    batches = Batch.objects.annotate(
+        total_students=Count("students", distinct=True),
+        avg_feedback=Avg("students__trainer_feedbacks__rating")
     )
 
     context = {
@@ -870,11 +998,11 @@ def reports_dashboard(request):
 
         "telecaller_performance": telecaller_performance,
         "trainer_performance": trainer_performance,
+        "batches": batches,
     }
 
     return render(request, "academy/reports_dashboard.html", context)
-
-############################################
+##########################user profile and change password section###########
 from django.contrib.auth.decorators import login_required
 
 @login_required
@@ -915,20 +1043,20 @@ def change_password(request):
 
 
 
-@login_required
-@user_passes_test(is_bdm)
-def bdm_add_payment_page(request):
-    # List all students
-    students = Student.objects.all()
+# @login_required
+# @user_passes_test(is_bdm)
+# def bdm_add_payment_page(request):
+#     # List all students
+#     students = Student.objects.all()
+#
+#     context = {
+#         "students": students
+#     }
+#     return render(request, "academy/bdm_payments_list.html", context)
 
-    context = {
-        "students": students
-    }
-    return render(request, "academy/bdm_payments_list.html", context)
 
-
-#######################################
-###########Lesson plan / progress###############
+################################################################################
+##############################Lesson plan / progress###############
 @login_required
 @user_passes_test(is_trainer)
 def lesson_plan_detail(request, batch_id):
@@ -1049,7 +1177,7 @@ def student_lesson_plan(request):
 
 
 
-##########Exams & marks#########
+################################Exams & marks####################################
 @login_required
 @user_passes_test(is_trainer)
 def exam_create(request, batch_id):
@@ -1212,7 +1340,7 @@ def exam_list(request):
 
     return render(request, "academy/exam_list.html", {"exams": exams})
 
-########Certification##########
+####################################Certification#############################
 
 
 
@@ -1276,110 +1404,110 @@ def view_certificate(request, cert_id):
     return render(request, "academy/student_certificate_download.html", {"cert": cert})
 
 #######
-# Admin dashboard
-@staff_member_required
-def admin_dashboard(request):
-    certifications = Certification.objects.all().order_by('-eligible', '-issued')
-
-    # Pending approvals (eligible & trainer approved but not admin approved)
-    pending = []
-    for cert in certifications.filter(eligible=True, approved_by_trainer=True, approved_by_admin=False):
-        student = cert.student
-        pending.append({
-            'cert': cert,
-            'attendance': attendance_percent(student),
-        })
-
-    # Approved but not issued
-    approved = []
-    for cert in certifications.filter(approved_by_admin=True, issued=False):
-        student = cert.student
-        approved.append({
-            'cert': cert,
-            'attendance': attendance_percent(student),
-        })
-
-    # Issued certificates
-    issued = []
-    for cert in certifications.filter(issued=True):
-        student = cert.student
-        issued.append({
-            'cert': cert,
-            'attendance': attendance_percent(student),
-        })
-
-    context = {
-        'pending': pending,
-        'approved': approved,
-        'issued': issued,
-    }
-    return render(request, 'academy/admin_dashboard.html', context)
-
-
-# Admin certification review
-@staff_member_required
-def admin_certification_review(request, cert_id):
-    cert = get_object_or_404(Certification, id=cert_id)
-    student = cert.student
-    attendance_value = attendance_percent(student)
-
-    if request.method == "POST":
-        action = request.POST.get('action')
-        remarks = request.POST.get('admin_remarks', '')
-        cert.admin_remarks = remarks
-
-        if action == 'approve':
-            cert.approved_by_admin = True
-            cert.issued = True
-            cert.issued_on = timezone.now().date()
-            messages.success(request, f"Certification approved and issued for {student}.")
-            # TODO: send notification/email to student
-        elif action == 'reject':
-            cert.approved_by_admin = False
-            messages.info(request, f"Certification rejected for {student}.")
-
-        cert.save()
-        return redirect('admin_dashboard')
-
-    return render(request, 'academy/admin_certification_review.html', {
-        'cert': cert,
-        'attendance': attendance_value,
-    })
-@login_required
-@staff_member_required
-def certification_admin_approval(request, student_id):
-    student = get_object_or_404(Student, id=student_id)
-    cert = get_object_or_404(Certification, student=student)
-
-    if not cert.eligible or not cert.approved_by_trainer:
-        messages.error(request, "Student not eligible or not approved by trainer.")
-        return redirect("admin_dashboard")
-
-    if request.method == "POST":
-        form = CertificationAdminApprovalForm(request.POST, instance=cert)
-        if form.is_valid():
-            cert.approved_by_admin = True
-            cert.admin_remarks = form.cleaned_data.get("admin_remarks")
-            cert.save()
-            messages.success(request, f"{student.first_name} approved by admin.")
-            # Optional: send notification to student here
-            return redirect("admin_dashboard")
-    else:
-        form = CertificationAdminApprovalForm(instance=cert)
-
-    return render(request, "academy/certification_admin_approval.html", {"student": student, "cert": cert, "form": form})
-
-
-
-@staff_member_required
-def admin_certification_list(request):
-    # Only show certifications that are eligible and trainer-approved but not yet admin-approved
-    certifications = Certification.objects.filter(
-        eligible=True,
-        approved_by_trainer=True,
-        approved_by_admin=False
-    )
-    return render(request, 'academy/admin_certification_list.html', {'certifications': certifications})
+# # Admin dashboard
+# @staff_member_required
+# def admin_dashboard(request):
+#     certifications = Certification.objects.all().order_by('-eligible', '-issued')
+#
+#     # Pending approvals (eligible & trainer approved but not admin approved)
+#     pending = []
+#     for cert in certifications.filter(eligible=True, approved_by_trainer=True, approved_by_admin=False):
+#         student = cert.student
+#         pending.append({
+#             'cert': cert,
+#             'attendance': attendance_percent(student),
+#         })
+#
+#     # Approved but not issued
+#     approved = []
+#     for cert in certifications.filter(approved_by_admin=True, issued=False):
+#         student = cert.student
+#         approved.append({
+#             'cert': cert,
+#             'attendance': attendance_percent(student),
+#         })
+#
+#     # Issued certificates
+#     issued = []
+#     for cert in certifications.filter(issued=True):
+#         student = cert.student
+#         issued.append({
+#             'cert': cert,
+#             'attendance': attendance_percent(student),
+#         })
+#
+#     context = {
+#         'pending': pending,
+#         'approved': approved,
+#         'issued': issued,
+#     }
+#     return render(request, 'academy/admin_dashboard.html', context)
+#
+#
+# # Admin certification review
+# @staff_member_required
+# def admin_certification_review(request, cert_id):
+#     cert = get_object_or_404(Certification, id=cert_id)
+#     student = cert.student
+#     attendance_value = attendance_percent(student)
+#
+#     if request.method == "POST":
+#         action = request.POST.get('action')
+#         remarks = request.POST.get('admin_remarks', '')
+#         cert.admin_remarks = remarks
+#
+#         if action == 'approve':
+#             cert.approved_by_admin = True
+#             cert.issued = True
+#             cert.issued_on = timezone.now().date()
+#             messages.success(request, f"Certification approved and issued for {student}.")
+#             # TODO: send notification/email to student
+#         elif action == 'reject':
+#             cert.approved_by_admin = False
+#             messages.info(request, f"Certification rejected for {student}.")
+#
+#         cert.save()
+#         return redirect('admin_dashboard')
+#
+#     return render(request, 'academy/admin_certification_review.html', {
+#         'cert': cert,
+#         'attendance': attendance_value,
+#     })
+# @login_required
+# @staff_member_required
+# def certification_admin_approval(request, student_id):
+#     student = get_object_or_404(Student, id=student_id)
+#     cert = get_object_or_404(Certification, student=student)
+#
+#     if not cert.eligible or not cert.approved_by_trainer:
+#         messages.error(request, "Student not eligible or not approved by trainer.")
+#         return redirect("admin_dashboard")
+#
+#     if request.method == "POST":
+#         form = CertificationAdminApprovalForm(request.POST, instance=cert)
+#         if form.is_valid():
+#             cert.approved_by_admin = True
+#             cert.admin_remarks = form.cleaned_data.get("admin_remarks")
+#             cert.save()
+#             messages.success(request, f"{student.first_name} approved by admin.")
+#             # Optional: send notification to student here
+#             return redirect("admin_dashboard")
+#     else:
+#         form = CertificationAdminApprovalForm(instance=cert)
+#
+#     return render(request, "academy/certification_admin_approval.html", {"student": student, "cert": cert, "form": form})
+#
+#
+#
+# @staff_member_required
+# def admin_certification_list(request):
+#     # Only show certifications that are eligible and trainer-approved but not yet admin-approved
+#     certifications = Certification.objects.filter(
+#         eligible=True,
+#         approved_by_trainer=True,
+#         approved_by_admin=False
+#     )
+#     return render(request, 'academy/admin_certification_list.html', {'certifications': certifications})
 
 # Step 6: Student Notification & Download
 @login_required
@@ -1416,23 +1544,23 @@ def download_certificate(request, cert_id):
     response.write(b"%PDF-1.4\n%...dummy pdf content...")
     return response
 ###########################################
-@login_required
-@user_passes_test(is_bdm)
-def certification_issue(request, student_id):
-    student = get_object_or_404(Student, id=student_id)
-    cert, _ = Certification.objects.get_or_create(student=student)
-
-    if not (cert.eligible and cert.approved_by_trainer and cert.details_confirmed):
-        messages.error(request, "Cannot issue: criteria not met.")
-        return redirect("bdm_dashboard")
-
-    # Issue certificate
-    cert.issued = True
-    cert.issued_on = timezone.now().date()
-    cert.save()
-
-    messages.success(request, "Certificate issued.")
-    return redirect("bdm_dashboard")
+# @login_required
+# @user_passes_test(is_bdm)
+# def certification_issue(request, student_id):
+#     student = get_object_or_404(Student, id=student_id)
+#     cert, _ = Certification.objects.get_or_create(student=student)
+#
+#     if not (cert.eligible and cert.approved_by_trainer and cert.details_confirmed):
+#         messages.error(request, "Cannot issue: criteria not met.")
+#         return redirect("bdm_dashboard")
+#
+#     # Issue certificate
+#     cert.issued = True
+#     cert.issued_on = timezone.now().date()
+#     cert.save()
+#
+#     messages.success(request, "Certificate issued.")
+#     return redirect("bdm_dashboard")
 
 
 @login_required
@@ -1456,12 +1584,67 @@ def certification_confirm_details(request):
         {"form": form, "cert": cert},
     )
 
-#########Placement:#########
 @login_required
-@user_passes_test(is_student)
+@user_passes_test(lambda u: hasattr(u, "trainer"))
+def certification_review_list(request):
+    trainer = request.user.trainer
+    batches = Batch.objects.filter(trainer=trainer)
+
+    # Base queryset (certifications of students in trainer's batches)
+    certs = Certification.objects.filter(
+        student__batch__in=batches
+    ).select_related('student', 'student__batch')
+
+    # Pending trainer approval
+    pending_reviews = certs.filter(approved_by_trainer=False)
+
+    # Approved by trainer but not yet issued
+    reviewed = certs.filter(approved_by_trainer=True, issued=False)
+
+    # Issued by admin (final certificates)
+    issued = certs.filter(issued=True)
+
+    return render(request, "academy/certification_review_list.html", {
+        "pending_reviews": pending_reviews,
+        "reviewed": reviewed,
+        "issued": issued,
+    })
+
+
+################################Placement:###############################
+
+#####bdm view##################
+@login_required
+@user_passes_test(is_bdm)
+def bdm_placement_page(request):
+    bdm_user = BDM.objects.get(user=request.user)
+    students = Student.objects.filter(bdm=bdm_user)
+    placement_activities = PlacementActivity.objects.filter(student__in=students).order_by("-drive_date")
+
+    context = {
+        "bdm_user": bdm_user,
+        "students": students,
+        "placement_activities": placement_activities,
+    }
+    return render(request, "academy/bdm_placement.html", context)
+
+# Student updates placement interest
+@login_required
+@user_passes_test(lambda u: hasattr(u, 'student'))
 def placement_interest_update(request):
-    student = Student.objects.get(user=request.user)
+    student = request.user.student
+
+    # Get the student's certification safely
+    cert = getattr(student, "certification", None)
+
+    # Block access if certification does not exist or is not approved by admin
+    if not cert or not cert.approved_by_admin:
+        messages.warning(request, "You cannot update placement interest until your certificate is approved by admin.")
+        return redirect("student_dashboard")
+
+    # Get or create the PlacementInterest object
     pi, _ = PlacementInterest.objects.get_or_create(student=student)
+
     if request.method == "POST":
         form = PlacementInterestForm(request.POST, instance=pi)
         if form.is_valid():
@@ -1470,6 +1653,7 @@ def placement_interest_update(request):
             return redirect("student_dashboard")
     else:
         form = PlacementInterestForm(instance=pi)
+
     return render(request, "academy/placement_interest_form.html", {"form": form})
 
 @login_required
@@ -1498,7 +1682,7 @@ def placement_activity_list(request, student_id=None):
     return render(request, "academy/placement_activity_list.html", {"student": student, "activities": activities})
 
 
-###Leave:###
+#######################Student Leave Apply:####################################
 @login_required
 @user_passes_test(is_student)
 def leave_apply(request):
@@ -1535,39 +1719,100 @@ def leave_review(request, leave_id, decision):
     return redirect("trainer_dashboard")
 
 
+# @login_required
+# @user_passes_test(lambda u: hasattr(u, "trainer"))
+# def certification_review_list(request):
+#     trainer = request.user.trainer
+#     batches = Batch.objects.filter(trainer=trainer)
+#
+#     # Base queryset (certifications of students in trainer's batches)
+#     certs = Certification.objects.filter(
+#         student__batch__in=batches
+#     ).select_related('student', 'student__batch')
+#
+#     # Pending trainer approval
+#     pending_reviews = certs.filter(approved_by_trainer=False)
+#
+#     # Approved by trainer but not yet issued
+#     reviewed = certs.filter(approved_by_trainer=True, issued=False)
+#
+#     # Issued by admin (final certificates)
+#     issued = certs.filter(issued=True)
+#
+#     return render(request, "academy/certification_review_list.html", {
+#         "pending_reviews": pending_reviews,
+#         "reviewed": reviewed,
+#         "issued": issued,
+#     })
 @login_required
-@user_passes_test(lambda u: hasattr(u, "trainer"))
-def certification_review_list(request):
-    trainer = request.user.trainer
-    batches = Batch.objects.filter(trainer=trainer)
+@user_passes_test(is_student)
+def student_leave_list(request):
+    try:
+        student_user = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect("home")
 
-    # Base queryset (certifications of students in trainer's batches)
-    certs = Certification.objects.filter(
-        student__batch__in=batches
-    ).select_related('student', 'student__batch')
+    leaves = LeaveRequest.objects.filter(student=student_user).select_related("reviewed_by").order_by("-created_at")
 
-    # Pending trainer approval
-    pending_reviews = certs.filter(approved_by_trainer=False)
-
-    # Approved by trainer but not yet issued
-    reviewed = certs.filter(approved_by_trainer=True, issued=False)
-
-    # Issued by admin (final certificates)
-    issued = certs.filter(issued=True)
-
-    return render(request, "academy/certification_review_list.html", {
-        "pending_reviews": pending_reviews,
-        "reviewed": reviewed,
-        "issued": issued,
+    return render(request, "academy/student_leave_list.html", {
+        "student_user": student_user,
+        "leaves": leaves,
     })
-
 
 
 
 def leave_review_list(request):
     leaves = LeaveRequest.objects.filter(status="Pending")
     return render(request, "academy/leave_review_list.html", {"leaves": leaves})
-##Trainer attendence###
+
+###trainer leave approve ###
+@login_required
+@user_passes_test(lambda u: hasattr(u, "trainer"))
+def trainer_pending_leaves(request):
+    trainer_user = Trainer.objects.get(user=request.user)
+    batches = Batch.objects.filter(trainer=trainer_user)
+
+    # Get selected batch ID from query params
+    batch_id = request.GET.get('batch')
+    if batch_id:
+        pending_leaves = LeaveRequest.objects.filter(batch_id=batch_id, status="Pending")
+    else:
+        pending_leaves = LeaveRequest.objects.filter(batch__in=batches, status="Pending")
+
+    context = {
+        "trainer_user": trainer_user,
+        "batches": batches,
+        "pending_leaves": pending_leaves,
+        "selected_batch": int(batch_id) if batch_id else None,
+    }
+    return render(request, "academy/trainer_pending_leaves.html", context)
+
+
+###past leaves aprroved by trainer####
+@login_required
+@user_passes_test(lambda u: hasattr(u, "trainer"))
+def trainer_past_leaves(request):
+    trainer_user = Trainer.objects.get(user=request.user)
+    batches = Batch.objects.filter(trainer=trainer_user)
+
+    # Filter by batch if query parameter exists
+    selected_batch_id = request.GET.get("batch")
+    if selected_batch_id:
+        batches = batches.filter(id=selected_batch_id)
+
+    # Approved or rejected leaves
+    past_leaves = LeaveRequest.objects.filter(batch__in=batches).exclude(status="Pending").order_by("-created_at")
+
+    context = {
+        "trainer_user": trainer_user,
+        "batches": batches,
+        "past_leaves": past_leaves,
+        "selected_batch": int(selected_batch_id) if selected_batch_id else None,
+    }
+    return render(request, "academy/trainer_past_leaves.html", context)
+
+#####################Trainer attendence##########################
 @login_required
 @user_passes_test(is_trainer)
 def trainer_batches_list(request):
@@ -1641,23 +1886,37 @@ def student_attendance(request):
     )
 
 
-@login_required
-@user_passes_test(is_student)
-def student_leave_list(request):
-    try:
-        student_user = Student.objects.get(user=request.user)
-    except Student.DoesNotExist:
-        messages.error(request, "Student profile not found.")
-        return redirect("home")
+# @login_required
+# @user_passes_test(is_student)
+# def student_leave_list(request):
+#     try:
+#         student_user = Student.objects.get(user=request.user)
+#     except Student.DoesNotExist:
+#         messages.error(request, "Student profile not found.")
+#         return redirect("home")
+#
+#     leaves = LeaveRequest.objects.filter(student=student_user).select_related("reviewed_by").order_by("-created_at")
+#
+#     return render(request, "academy/student_leave_list.html", {
+#         "student_user": student_user,
+#         "leaves": leaves,
+#     })
+##student onboarding ############
+###bdm side view####
+def onboarding_dashboard(request):
+    # ------------------ New Onboarding Counts ------------------
+    unverified_documents_count = StudentDocument.objects.filter(is_verified=False).count()
+    unsigned_enrollment_count = EnrollmentLetter.objects.filter(is_signed=False).count()
+    unissued_idcards_count = StudentIDCard.objects.filter(issued_at__isnull=True).count()
+    # -----------------------------------------------------------
 
-    leaves = LeaveRequest.objects.filter(student=student_user).select_related("reviewed_by").order_by("-created_at")
-
-    return render(request, "academy/student_leave_list.html", {
-        "student_user": student_user,
-        "leaves": leaves,
-    })
-##student############
-#2. Document Submission
+    context = {
+        'unverified_documents_count': unverified_documents_count,
+        'unsigned_enrollment_count': unsigned_enrollment_count,
+        'unissued_idcards_count': unissued_idcards_count,
+    }
+    return render(request, 'academy/onboarding_dashboard.html', context)
+#1. Document Submission
 @login_required
 def upload_document(request):
     if request.method == "POST":
@@ -1804,7 +2063,7 @@ def view_id_card(request):
 
     return render(request, "academy/id_card.html", context)
 
-##BOOK AND LMS####
+########################BOOK AND LMS######################################
 @login_required
 @user_passes_test(is_student)
 def lms_content_access(request, content_id):
@@ -1924,37 +2183,37 @@ def issue_book(request):
 
 
 
-#student enquiry section
-def student_enquiry(request):
-    if request.method == "POST":
-        name = request.POST.get("name")
-        email = request.POST.get("email")
-        phone = request.POST.get("phone")
-        course = request.POST.get("course")
-        message = request.POST.get("message")
-
-        # Get a default BDM (first one for now)
-        bdm = BDM.objects.first()
-
-        if not bdm:
-            messages.error(request, "❌ No BDM available. Please contact admin.", extra_tags="enquiry")
-            return redirect("home")
-
-        Lead.objects.create(
-            bdm=bdm,
-            name=name,
-            email=email,
-            phone=phone,
-            source="Website",
-            campaign=course if course else "General",
-            status="New"
-        )
-
-        messages.success(request, "✅ Your enquiry has been submitted successfully!", extra_tags="enquiry")
-        return redirect("home")
-
-    return redirect("home")
-###BDM Trainer lEAve request####
+# ####################student enquiry section in home page(outside lead)##########
+# def student_enquiry(request):
+#     if request.method == "POST":
+#         name = request.POST.get("name")
+#         email = request.POST.get("email")
+#         phone = request.POST.get("phone")
+#         course = request.POST.get("course")
+#         message = request.POST.get("message")
+#
+#         # Get a default BDM (first one for now)
+#         bdm = BDM.objects.first()
+#
+#         if not bdm:
+#             messages.error(request, "❌ No BDM available. Please contact admin.", extra_tags="enquiry")
+#             return redirect("home")
+#
+#         Lead.objects.create(
+#             bdm=bdm,
+#             name=name,
+#             email=email,
+#             phone=phone,
+#             source="Website",
+#             campaign=course if course else "General",
+#             status="New"
+#         )
+#
+#         messages.success(request, "✅ Your enquiry has been submitted successfully!", extra_tags="enquiry")
+#         return redirect("home")
+#
+#     return redirect("home")
+#####################Stafff(BDM Trainer) lEAve request to admin###################
 
 @login_required
 def staff_leave_request(request):
@@ -1977,8 +2236,8 @@ def staff_leave_request(request):
         "requests": requests,  # changed from past_requests → requests
     })
 
-####invoice###
-from django.db.models import Sum
+################################Payment invoice###################################
+
 
 from django.db.models import Sum
 
@@ -2009,7 +2268,7 @@ def payment_invoice_view(request, payment_id):
     }
     return render(request, "academy/payment_invoice.html", context)
 
-####student feedback trainer####
+################################student feedback trainer#############################
 @login_required
 def submit_feedback(request):
     student = request.user.student
@@ -2055,7 +2314,7 @@ def trainer_feedback(request):
     return render(request, 'academy/trainer_feedback.html', context)
 
 
-###student issues######
+############################student issues#######################################
 # -------------------
 # Trainer Side Views
 # -------------------
@@ -2119,7 +2378,7 @@ def student_issue_create(request):
     return render(request, 'academy/student_issue_form.html', {'form': form, 'title': 'Submit Issue'})
 
 
-##############substitut teaching######
+##############substitute teaching##################################################
 from .models import SubstituteRequest
 from .forms import SubstituteRequestForm, SubstituteCompletionForm
 
@@ -2192,3 +2451,465 @@ def reset_password(request):
 
     messages.success(request, '✅ Password updated. Please log in with the new password.', extra_tags='reset')
     return redirect('home')
+
+##################Courses################
+def web_development(request):
+    return render(request, 'courses/web_development.html')
+
+def data_science(request):
+    return render(request, 'courses/data_science.html')
+
+def digital_marketing(request):
+    return render(request, 'courses/digital_marketing.html')
+
+def ui_ux_design(request):
+    return render(request, 'courses/uiux_design.html')
+
+
+#################show students’ lesson progress################
+##trainer side##########
+@login_required
+@user_passes_test(is_trainer)
+def student_lesson_progress_view(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+    students = Student.objects.filter(batch=batch).select_related("batch")
+
+    # Calculate overall batch progress
+    lesson_plan = getattr(batch, "lesson_plan", None)
+    total_sessions = lesson_plan.total_sessions if lesson_plan else 0
+    if total_sessions == 0:
+        overall_progress_percent = 0
+    else:
+        # Count how many session entries exist
+        sessions_covered = batch.progress_entries.count()
+        overall_progress_percent = round((sessions_covered / total_sessions) * 100, 2)
+
+    context = {
+        "batch": batch,
+        "students": students,
+        "overall_progress_percent": overall_progress_percent,
+    }
+    return render(request, "academy/student_lesson_progress.html", context)
+
+
+###student view####
+from django.shortcuts import render, get_object_or_404
+from .models import Attendance, LessonProgress, Batch
+
+
+@login_required
+@user_passes_test(is_student)
+def my_progress_dashboard(request, batch_id):
+    student = request.user.student
+    batch = student.batch
+
+    if not batch or batch.id != batch_id:
+        messages.error(request, "You are not enrolled in this batch.")
+        return redirect("student_dashboard")
+
+    # Attendance
+    total_sessions = batch.attendance.values("date").distinct().count()
+    attended_sessions = student.attendance.filter(status="Present").count()
+    attendance_percent = round((attended_sessions / total_sessions) * 100, 2) if total_sessions else 0
+
+    # Lesson Progress
+    lesson_progress_percent = student.lesson_progress_percent
+
+    # Overall Progress (average of attendance & lesson)
+    overall_progress = round((attendance_percent + lesson_progress_percent) / 2, 2)
+
+    context = {
+        "student": student,
+        "batch": batch,
+        "attended_sessions": attended_sessions,
+        "total_sessions": total_sessions,
+        "attendance_percent": attendance_percent,
+        "lesson_progress_percent": lesson_progress_percent,
+        "overall_progress": overall_progress,  # pass to template
+    }
+    return render(request, "academy/my_progress_dashboard.html", context)
+
+
+
+###online class ###
+from .models import OnlineClass
+
+def trainer_online_classes(request):
+    try:
+        trainer = request.user.trainer
+    except AttributeError:
+        # user is not a trainer
+        return redirect('home')  # change to wherever non-trainers should go
+
+    classes = OnlineClass.objects.filter(trainer=trainer).order_by('date_time')
+    return render(request, 'academy/online_classes.html', {'classes': classes})
+
+
+def create_online_class(request):
+    try:
+        trainer = request.user.trainer
+    except AttributeError:
+        return redirect('home')  # non-trainer cannot create class
+
+    if request.method == 'POST':
+        form = OnlineClassForm(request.POST)
+        if form.is_valid():
+            online_class = form.save(commit=False)
+            online_class.trainer = trainer  # assign current trainer
+            online_class.save()
+            return redirect('trainer_online_classes')
+    else:
+        form = OnlineClassForm()
+    return render(request, 'academy/create_online_class.html', {'form': form})
+
+####student side###
+def student_online_classes(request):
+    try:
+        student = request.user.student
+    except AttributeError:
+        return redirect('student_dashboard')  # user is not a student
+
+    if student.batch:
+        classes = OnlineClass.objects.filter(batch=student.batch).order_by('date_time')
+    else:
+        classes = []  # no batch assigned
+
+    return render(request, 'academy/student_online_classes.html', {'classes': classes})
+
+###student dashboard views#########
+##student profile#######
+@login_required
+@user_passes_test(is_student)
+def student_profile_view(request):
+    try:
+        student_user = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect("home")
+
+    context = {
+        "student_user": student_user,
+    }
+    return render(request, "academy/student_profile_view.html", context)
+
+#####student lesson progess#########
+@login_required
+@user_passes_test(lambda u: hasattr(u, 'student'))
+def student_learning_progress(request):
+    """
+    View for showing Lesson Plan, Recent Progress, LMS content, and Books Issued
+    in a dedicated page.
+    """
+    # Get the student object
+    student_user = get_object_or_404(Student, user=request.user)
+
+    # ---------------- Lesson Plan ----------------
+    lesson_plan = getattr(student_user.batch, "lesson_plan", None) if student_user.batch else None
+    progress_entries = student_user.batch.progress_entries.select_related("trainer").all()[
+                       :5] if student_user.batch else []
+
+    # ---------------- LMS Contents ----------------
+    lms_contents = LMSContent.objects.filter(batch=student_user.batch).order_by(
+        "-uploaded_at") if student_user.batch else []
+    accessed_content_ids = LMSAccess.objects.filter(student=student_user).values_list("content_id", flat=True)
+
+    # ---------------- Books Issued ----------------
+    books = BooksIssued.objects.filter(student=student_user).order_by("-issue_date")
+
+    # ---------------- Context ----------------
+    context = {
+        "student_user": student_user,
+        "lesson_plan": lesson_plan,
+        "progress_entries": progress_entries,
+        "lms_contents": lms_contents,
+        "accessed_content_ids": accessed_content_ids,
+        "books": books,
+    }
+
+    return render(request, "academy/learning-progress.html", context)
+##lms and book
+# views.py
+@login_required
+@user_passes_test(lambda u: hasattr(u, 'student'))
+def student_lms(request):
+    """View for LMS content page"""
+    student_user = get_object_or_404(Student, user=request.user)
+    lms_contents = LMSContent.objects.filter(batch=student_user.batch).order_by("-uploaded_at")
+    accessed_content_ids = LMSAccess.objects.filter(student=student_user).values_list("content_id", flat=True)
+
+    context = {
+        "student_user": student_user,
+        "lms_contents": lms_contents,
+        "accessed_content_ids": accessed_content_ids,
+    }
+    return render(request, "academy/student_lms.html", context)
+
+
+@login_required
+@user_passes_test(lambda u: hasattr(u, 'student'))
+def student_books(request):
+    """View for Books issued to the student"""
+    student_user = get_object_or_404(Student, user=request.user)
+    books = BooksIssued.objects.filter(student=student_user).order_by("-issue_date")
+
+    context = {
+        "student_user": student_user,
+        "books": books,
+    }
+    return render(request, "academy/student_books.html", context)
+
+###certification view ####
+@login_required
+@user_passes_test(is_student)
+def student_certification_status(request):
+    """Separate page to show full certification details for the student."""
+    student_user = get_object_or_404(Student, user=request.user)
+
+    # Fetch certification record
+    cert = Certification.objects.filter(student=student_user).first()
+
+    # Calculate if fees are cleared
+    payments = Payment.objects.filter(student=student_user)
+    total_paid = sum(p.amount_paid for p in payments)
+    batch_fee = student_user.batch.fees_amount if student_user.batch else 0
+    fees_cleared = total_paid >= batch_fee
+
+    # Message for the student
+    cert_message = None
+    if cert and cert.approved_by_admin:
+        if fees_cleared:
+            cert_message = "🎉 Congratulations! You have passed all exams. You can download your certificate."
+        else:
+            cert_message = "✅ Your certificate is approved. Please clear pending fees to download."
+
+    context = {
+        "student_user": student_user,
+        "cert": cert,
+        "fees_cleared": fees_cleared,
+        "cert_message": cert_message,
+    }
+    return render(request, "academy/student_certification_view.html", context)
+
+####onboarding view###########
+@login_required
+@user_passes_test(is_student)
+def student_onboarding_status(request):
+    try:
+        student_user = Student.objects.get(user=request.user)
+    except Student.DoesNotExist:
+        messages.error(request, "Student profile not found.")
+        return redirect("home")
+
+    # ---------------- Documents ----------------
+    documents = StudentDocument.objects.filter(student=request.user)
+    required_docs = ["PHOTO", "AADHAAR", "CERTIFICATE", "RESIDENCE"]
+
+    document_status = []
+    for doc_type in required_docs:
+        docs_of_type = documents.filter(document_type=doc_type)
+        if docs_of_type.exists():
+            verified = docs_of_type.filter(is_verified=True).exists()
+            document_status.append({
+                "type": doc_type,
+                "verified": verified,
+                "uploaded": True,
+            })
+        else:
+            document_status.append({
+                "type": doc_type,
+                "verified": False,
+                "uploaded": False,
+            })
+
+    # ---------------- Enrollment Letter ----------------
+    letter = EnrollmentLetter.objects.filter(student=request.user).first()
+    enrollment_signed = letter.is_signed if letter else False
+
+    # ---------------- ID Card ----------------
+    id_card = StudentIDCard.objects.filter(student=request.user).first()
+    id_card_status = "⏳ Pending"
+    if id_card and id_card.is_issued and id_card.issued_at:
+        id_card_status = "✅ Issued"
+
+    # ---------------- Progress Calculation ----------------
+    total_steps = 6
+    completed_steps = sum([1 for d in document_status if d["verified"]])
+    if letter and letter.is_signed:
+        completed_steps += 1
+    if id_card and id_card.issued_at:
+        completed_steps += 1
+
+    progress_percent = round((completed_steps / total_steps) * 100)
+
+    context = {
+        "student_user": student_user,
+        "document_status": document_status,
+        "letter": letter,
+        "id_card": id_card,
+        "id_card_status": id_card_status,
+        "progress_percent": progress_percent,
+    }
+
+    return render(request, "academy/student_onboarding.html", context)
+###upcoming exams####
+@login_required
+@user_passes_test(is_student)
+def student_scheduled_exams(request):
+    student = Student.objects.get(user=request.user)
+    batch = student.batch
+
+    if not batch:
+        messages.warning(request, "You are not assigned to any batch.")
+        return redirect("student_dashboard")
+
+    # Get exams for the batch which are in the future or today
+    today = timezone.now().date()
+    scheduled_exams = Exam.objects.filter(batch=batch, date__gte=today).order_by('date')
+
+    return render(request, "academy/student_scheduled_exams.html", {
+        "scheduled_exams": scheduled_exams,
+        "student": student,
+    })
+###create announcement##########
+from .forms import AnnouncementForm
+from .models import Announcement, Batch
+
+@login_required
+def create_announcement(request):
+    user = request.user
+    if request.method == "POST":
+        form = AnnouncementForm(request.POST)
+        if form.is_valid():
+            ann = form.save(commit=False)
+            ann.created_by = user
+            # Limit trainer to their own batch
+            if hasattr(user, 'trainer'):
+                ann.batch = form.cleaned_data['batch']
+            ann.save()
+            messages.success(request, "Announcement posted successfully!")
+            return redirect('announcement_list')
+    else:
+        form = AnnouncementForm()
+        # Limit batch choices for trainer
+        if hasattr(user, 'trainer'):
+            form.fields['batch'].queryset = user.trainer.batches.all()
+    return render(request, "academy/announcement_form.html", {"form": form})
+
+
+
+@login_required
+def announcement_list(request):
+    announcements = Announcement.objects.all().order_by('-created_at')
+    return render(request, 'academy/announcement_list.html', {'announcements': announcements})
+
+@login_required
+def announcement_detail(request, pk):
+    announcement = get_object_or_404(Announcement, id=pk)
+    return render(request, 'academy/announcement_detail.html', {'announcement': announcement})
+
+
+@login_required
+@user_passes_test(is_student)
+def student_announcements(request):
+    student = request.user.student
+    # Global announcements + batch-specific announcements
+    announcements = Announcement.objects.filter(
+        visible_to_students=True
+    ).filter(
+        models.Q(batch__isnull=True) | models.Q(batch=student.batch)
+    ).order_by('-created_at')
+    return render(request, "academy/student_announcements.html", {"announcements": announcements})
+
+
+####assignment####
+from .models import Assignment, Submission, Batch
+from .forms import AssignmentForm, SubmissionForm
+###trainer side  ##3
+@login_required
+def create_assignment(request):
+    if request.method == 'POST':
+        form = AssignmentForm(request.POST, request.FILES)
+        if form.is_valid():
+            assignment = form.save(commit=False)
+            assignment.trainer = request.user.trainer  # Assuming logged in user is trainer
+            assignment.save()
+            return redirect('trainer_assignments')
+    else:
+        form = AssignmentForm()
+    return render(request, 'academy/create_assignment.html', {'form': form})
+
+
+@login_required
+def trainer_assignments(request):
+    assignments = Assignment.objects.filter(trainer=request.user.trainer)
+    return render(request, 'academy/trainer_assignments.html', {'assignments': assignments})
+
+@login_required
+def view_submissions(request, assignment_id):
+    # Use 'trainer' field instead of 'created_by'
+    assignment = get_object_or_404(Assignment, id=assignment_id, trainer=request.user.trainer)
+    submissions = assignment.submissions.all()
+    return render(request, 'academy/view_submissions.html', {
+        'assignment': assignment,
+        'submissions': submissions
+    })
+
+
+###student side###
+@login_required
+def student_assignments(request):
+    student = request.user.student
+    assignments = Assignment.objects.filter(batch=student.batch)
+    return render(request, 'academy/student_assignments.html', {'assignments': assignments})
+
+
+@login_required
+def submit_assignment(request, assignment_id):
+    assignment = get_object_or_404(Assignment, id=assignment_id)
+    student = request.user.student
+    if request.method == 'POST':
+        form = SubmissionForm(request.POST, request.FILES)
+        if form.is_valid():
+            submission = form.save(commit=False)
+            submission.assignment = assignment
+            submission.student = student
+            submission.save()
+            return redirect('student_assignments')
+    else:
+        form = SubmissionForm()
+    return render(request, 'academy/submit_assignment.html', {'form': form, 'assignment': assignment})
+
+
+##student monitoring###
+def student_monitoring(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+    students = batch.students.all()  # related_name="students" in Student model
+
+    student_data = []
+
+    for student in students:
+        # 1️⃣ Attendance %
+        total_classes = Attendance.objects.filter(batch=batch).count()
+        present_count = Attendance.objects.filter(batch=batch, student=student, status="Present").count()
+        attendance_percent = (present_count / total_classes * 100) if total_classes > 0 else 0
+
+        # 2️⃣ Average Marks
+        avg_marks = ExamResult.objects.filter(student=student, exam__batch=batch).aggregate(avg=Avg('marks_obtained'))['avg'] or 0
+
+        # 3️⃣ Assignments
+        total_assignments = Assignment.objects.filter(batch=batch).count()
+        submitted_assignments = Submission.objects.filter(student=student, assignment__batch=batch).count()
+
+        student_data.append({
+            'student': student,
+            'attendance_percent': round(attendance_percent, 2),
+            'avg_marks': round(avg_marks, 2),
+            'submitted_assignments': submitted_assignments,
+            'total_assignments': total_assignments
+        })
+
+    context = {
+        'batch': batch,
+        'student_data': student_data
+    }
+    return render(request, 'academy/student_monitoring.html', context)

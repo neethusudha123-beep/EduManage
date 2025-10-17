@@ -3,53 +3,145 @@
 
 {% block title %}Enrollment Letters{% endblock %}
 
+{% block extra_head %}
+<!-- Font Awesome 6 CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-pV1TZF2bkT2LFi9dbmP6J4yOQk7mHbC12pEBExL29fPFXw1F2F5+W2V0z44XZL6ST1U5t+6/6Xb1j7FjUgn4kg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+{% endblock %}
+
 {% block content %}
 <div class="container mt-4">
-    <h2>Enrollment Letters</h2>
+    <!-- Page Header -->
+    <div class="page-header mb-4 text-center">
+        <h1>Enrollment Letters</h1>
+        <p class="lead">Track signed and pending enrollment letters efficiently</p>
+    </div>
 
-    <table class="table table-bordered table-striped mt-3">
-        <thead class="table-light">
-            <tr>
-                <th>Student</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Signed At</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for letter in letters %}
+    <!-- Enrollment Letters Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped shadow-sm">
+            <thead>
                 <tr>
-                    <td>{{ letter.student.get_full_name|default:letter.student.username }}</td>
-                    <td>{{ letter.student.email }}</td>
-                    <td>
-                        {% if letter.is_signed %}
-                            ✅ Signed
-                        {% else %}
-                            ❌ Not Signed
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if letter.signed_at %}
-                            {{ letter.signed_at|date:"d M Y H:i" }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if not letter.is_signed %}
-                            <a href="{% url 'confirm_enrollment' %}" class="btn btn-sm btn-primary">Send Reminder / Check</a>
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Signed At</th>
+                    <th>Action</th>
                 </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="5" class="text-center">No enrollment letters found.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for letter in letters %}
+                    <tr>
+                        <td>{{ letter.student.get_full_name|default:letter.student.username }}</td>
+                        <td>{{ letter.student.email }}</td>
+                        <td>
+                            {% if letter.is_signed %}
+                                <span class="badge bg-success">✅ Signed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">❌ Not Signed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if letter.signed_at %}
+                                {{ letter.signed_at|date:"d M Y H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not letter.is_signed %}
+                                <a href="{% url 'confirm_enrollment' %}" class="btn btn-sm btn-primary">Send Reminder / Check</a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No enrollment letters found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f4f6f9;
+    }
+
+    /* Page Header */
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #007bff;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    .page-header p.lead {
+        font-size: 1.1rem;
+        color: #555;
+    }
+
+    /* Table styling */
+    table.table {
+        border-collapse: separate;
+        border-spacing: 0 0.5rem;
+        background: #fff;
+        border-radius: 12px;
+    }
+
+    table.table thead th {
+        background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+        color: #fff;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        border: none;
+        border-radius: 10px 10px 0 0;
+        padding: 12px 15px;
+    }
+
+    table.table tbody tr {
+        background: #ffffff;
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    table.table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    table.table tbody td {
+        vertical-align: middle;
+        padding: 12px 15px;
+    }
+
+    /* Badges */
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.4em 0.75em;
+        border-radius: 50px;
+    }
+
+    /* Buttons */
+    .btn-sm {
+        font-size: 0.85rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 8px;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 576px) {
+        .page-header h1 {
+            font-size: 2rem;
+        }
+        table.table thead th, table.table tbody td {
+            font-size: 0.85rem;
+            padding: 8px 10px;
+        }
+    }
+</style>
 {% endblock %}

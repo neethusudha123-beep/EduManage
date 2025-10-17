@@ -1,0 +1,104 @@
+{% extends "academy/base.html" %}
+{% block title %}Certification Status{% endblock %}
+{% block content %}
+<div class="container mt-4">
+
+  <h4 class="text-center fw-bold mb-4">🎓 Certification Status</h4>
+
+  <div class="card border-0 shadow-sm rounded-3 p-3">
+    <div class="card-body">
+
+      {% if cert %}
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="p-2 border rounded-2 text-center h-100">
+              <p class="mb-1 small"><strong>Eligibility</strong></p>
+              {% if cert.eligible %}
+                <span class="badge bg-success fs-7">✅ Eligible</span>
+              {% else %}
+                <span class="badge bg-danger fs-7">❌ Not Eligible</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-2 border rounded-2 text-center h-100">
+              <p class="mb-1 small"><strong>Trainer Approval</strong></p>
+              {% if cert.approved_by_trainer %}
+                <span class="badge bg-success fs-7">✅ Approved</span>
+              {% else %}
+                <span class="badge bg-warning text-dark fs-7">⏳ Pending</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="p-2 border rounded-2 text-center h-100">
+              <p class="mb-1 small"><strong>Admin Approval</strong></p>
+              {% if cert.approved_by_admin %}
+                <span class="badge bg-success fs-7">✅ Approved</span>
+              {% else %}
+                {% if cert.eligible and cert.approved_by_trainer %}
+                  <span class="badge bg-warning text-dark fs-7">⏳ Pending Admin</span>
+                {% else %}
+                  <span class="badge bg-secondary fs-7">-</span>
+                {% endif %}
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-2 border rounded-2 text-center h-100">
+              <p class="mb-1 small"><strong>Details Confirmation</strong></p>
+              {% if cert.details_confirmed %}
+                <span class="badge bg-success fs-7">✅ Confirmed</span>
+              {% else %}
+                <a href="{% url 'certification_confirm_details' %}" class="btn btn-primary btn-sm mt-1">
+                  Confirm Now
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2 border rounded-2 text-center mb-3">
+          <p class="mb-1 small"><strong>Certificate</strong></p>
+          {% if cert.issued %}
+            <span class="badge bg-success fs-7">✅ Issued on {{ cert.issued_on|date:"d M, Y" }}</span>
+          {% else %}
+            <span class="badge bg-warning text-dark fs-7">⏳ Not Yet Issued</span>
+          {% endif %}
+        </div>
+
+        {% if cert.trainer_remarks %}
+          <div class="alert alert-secondary py-2 mb-3 small">
+            <strong>Trainer Remarks:</strong> {{ cert.trainer_remarks }}
+          </div>
+        {% endif %}
+
+        {% if cert_message %}
+          <div class="alert alert-info mb-3 text-center small">{{ cert_message }}</div>
+        {% endif %}
+
+        {% if cert.approved_by_admin and fees_cleared %}
+          <div class="text-center">
+            <a href="{% url 'view_certificate' cert.id %}" target="_blank"
+               class="btn btn-success btn-sm rounded-pill px-4">
+              🎉 View / Download Certificate
+            </a>
+          </div>
+        {% endif %}
+
+      {% else %}
+        <div class="alert alert-secondary text-center small">
+          No certification record found.
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

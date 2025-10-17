@@ -1,0 +1,50 @@
+{% extends "academy/base.html" %}
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>📄 My Assignments</h3>
+        <a href="{% url 'create_assignment' %}" class="btn btn-primary">+ Create New</a>
+    </div>
+
+    {% if assignments %}
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Title</th>
+                <th>Batch</th>
+                <th>Due Date</th>
+                <th>Created</th>
+                <th>File</th>
+                <th>Submissions</th>  <!-- New column -->
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr>
+                <td>{{ a.title }}</td>
+                <td>{{ a.batch.name }}</td>
+                <td>{{ a.due_date }}</td>
+                <td>{{ a.created_at|date:"d M Y" }}</td>
+                <td>
+                    {% if a.file %}
+                    <a href="{{ a.file.url }}" class="btn btn-sm btn-outline-secondary" target="_blank">View File</a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'view_submissions' a.id %}" class="btn btn-sm btn-success">
+                        View Submissions
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info">No assignments yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "academy/base.html" %}
+{% block title %}Announcement Detail{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3>{{ announcement.title }}</h3>
+
+    <p>{{ announcement.message }}</p>
+
+    <small class="text-muted">Posted on {{ announcement.created_at|date:"d M, Y H:i" }}</small>
+    <br><br>
+    <a href="{% url 'announcement_list' %}" class="btn btn-secondary">Back to Announcements</a>
+</div>
+{% endblock %}

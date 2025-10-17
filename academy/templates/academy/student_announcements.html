@@ -1,0 +1,27 @@
+{% extends "academy/base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h4 class="text-center mb-4">📢 Announcements</h4>
+
+    {% if announcements %}
+        <div class="list-group">
+        {% for ann in announcements %}
+            <div class="list-group-item mb-2 shadow-sm rounded">
+                <h6>{{ ann.title }}</h6>
+                <p>{{ ann.message }}</p>
+                <small class="text-muted">
+                    Posted on {{ ann.created_at|date:"d M, Y H:i" }}
+                    {% if ann.batch %} | Batch: {{ ann.batch.name }}{% endif %}
+                    {% if ann.created_by %}
+                        | By {{ ann.created_by.get_full_name|default:ann.created_by.username }}
+                    {% endif %}
+                </small>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-center text-muted">No announcements yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

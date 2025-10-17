@@ -1,0 +1,56 @@
+{% extends "academy/base.html" %}
+{% block title %}My LMS{% endblock %}
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Page Heading -->
+  <div class="text-center mb-4">
+    <h3 class="fw-bold">📘 Learning Management System</h3>
+    <p class="text-muted">Access your video lessons, class materials, and resources here.</p>
+  </div>
+
+  {% if lms_contents %}
+  <div class="row g-4">
+    {% for content in lms_contents %}
+    <div class="col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm h-100 position-relative rounded-4 lms-card">
+
+        <!-- Status Badge -->
+        {% if content.id in accessed_content_ids %}
+        <span class="badge bg-success position-absolute top-0 end-0 m-2 px-3 py-2">Completed</span>
+        {% else %}
+        <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2 px-3 py-2">Pending</span>
+        {% endif %}
+
+        <!-- Card Content -->
+        <div class="card-body text-center p-4">
+          <div class="icon mb-3 text-primary">
+            <i class="bx bx-play-circle bx-lg"></i>
+          </div>
+          <h5 class="fw-bold">{{ content.title }}</h5>
+          <p class="text-muted small">{{ content.description|truncatechars:100 }}</p>
+          <a href="{{ content.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill mt-2">
+            <i class="bx bx-link-external"></i> Open Lesson
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center mt-5">
+    <i class="bx bx-folder-open text-secondary bx-lg mb-2"></i>
+    <p class="text-muted">No LMS content available at the moment.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Extra Styling -->
+<style>
+  .lms-card:hover {
+    transform: translateY(-5px);
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %}

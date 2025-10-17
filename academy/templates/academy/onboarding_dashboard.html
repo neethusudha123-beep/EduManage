@@ -1,0 +1,161 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Onboarding Dashboard{% endblock %}
+
+{% block extra_head %}
+<!-- Font Awesome 6 CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-pV1TZF2bkT2LFi9dbmP6J4yOQk7mHbC12pEBExL29fPFXw1F2F5+W2V0z44XZL6ST1U5t+6/6Xb1j7FjUgn4kg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- Header -->
+    <div class="section-header text-center shadow-lg mb-5">
+        <h2>Onboarding Dashboard</h2>
+        <p>Monitor and manage new student onboarding tasks efficiently</p>
+    </div>
+
+    <!-- Onboarding Counts (Image Cards) -->
+    <div class="row g-4 mb-5">
+        <!-- Unverified Documents -->
+        <div class="col-md-4">
+            <a href="{% url 'document_list' %}" class="position-relative text-white rounded overflow-hidden shadow-sm card-hover d-block" style="height:200px; cursor:pointer; text-decoration:none;">
+                <img src="{% static 'images/documents.jpg' %}" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Unverified Documents">
+                <div class="position-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column justify-content-center align-items-center">
+                    <h3 class="fw-bold">{{ unverified_documents_count }}</h3>
+                    <p class="lead">Unverified Documents</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Unsigned Enrollment Letters -->
+        <div class="col-md-4">
+            <a href="{% url 'enrollment_list' %}" class="position-relative text-white rounded overflow-hidden shadow-sm card-hover d-block" style="height:200px; cursor:pointer; text-decoration:none;">
+                <img src="{% static 'images/enrollment.jpg' %}" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Unsigned Enrollment">
+                <div class="position-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column justify-content-center align-items-center">
+                    <h3 class="fw-bold">{{ unsigned_enrollment_count }}</h3>
+                    <p class="lead">Unsigned Enrollment Letters</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Unissued ID Cards -->
+        <div class="col-md-4">
+            <a href="{% url 'id_card_list' %}" class="position-relative text-white rounded overflow-hidden shadow-sm card-hover d-block" style="height:200px; cursor:pointer; text-decoration:none;">
+                <img src="{% static 'images/idcard.jpg' %}" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.6);" alt="Unissued ID Cards">
+                <div class="position-absolute top-0 start-0 end-0 bottom-0 d-flex flex-column justify-content-center align-items-center">
+                    <h3 class="fw-bold">{{ unissued_idcards_count }}</h3>
+                    <p class="lead">Unissued Student ID Cards</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Onboarding Buttons (Advanced Style) -->
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'document_list' %}" class="btn onboarding-btn btn-primary w-100 py-4 shadow-sm d-flex flex-column align-items-center">
+                <i class="fas fa-file-alt fa-2x mb-2"></i>
+                Verify Documents
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'enrollment_list' %}" class="btn onboarding-btn btn-info w-100 py-4 shadow-sm d-flex flex-column align-items-center">
+                <i class="fas fa-file-signature fa-2x mb-2"></i>
+                Check Enrollment
+            </a>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'id_card_list' %}" class="btn onboarding-btn btn-success w-100 py-4 shadow-sm d-flex flex-column align-items-center">
+                <i class="fas fa-id-card fa-2x mb-2"></i>
+                Issue ID Cards
+            </a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f5f6fa;
+    }
+
+    /* Scholar-themed section header */
+    .section-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        padding: 40px 20px;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .section-header h2 {
+        font-weight: 700;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+
+    .section-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    /* Card hover effect for counts */
+    .card-hover {
+        border-radius: 15px;
+        overflow: hidden;
+        transition: all 0.4s ease;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-6px) scale(1.03);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    /* Buttons advanced style */
+    .onboarding-btn {
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.05rem;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    }
+
+    .onboarding-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .onboarding-btn i {
+        color: #fff;
+    }
+
+    /* Button colors */
+    .btn-primary { background: #0066cc; border: none; }
+    .btn-primary:hover { background: #0055aa; }
+
+    .btn-info { background: #00c6ff; border: none; color: #fff; }
+    .btn-info:hover { background: #0072ff; }
+
+    .btn-success { background: #28a745; border: none; }
+    .btn-success:hover { background: #218838; }
+
+    /* Responsive tweaks */
+    @media (max-width: 576px) {
+        .onboarding-btn {
+            font-size: 0.95rem;
+            padding: 20px 10px;
+        }
+        .onboarding-btn i {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

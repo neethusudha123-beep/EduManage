@@ -1,0 +1,75 @@
+{% extends "academy/base.html" %}
+{% block title %}Onboarding Status{% endblock %}
+{% block content %}
+<div class="container mt-3">
+
+  <h5 class="text-center fw-bold mb-3">📝 Onboarding Status</h5>
+
+  <div class="card border-0 shadow-sm rounded-3 p-3">
+
+    <!-- Overall Progress -->
+    <div class="mb-3">
+      <h6 class="mb-1" style="font-size: 0.9rem;">Overall Progress</h6>
+      <div class="progress rounded" style="height: 16px;">
+        <div class="progress-bar bg-success rounded" role="progressbar"
+             style="width: {{ progress_percent }}%;" aria-valuenow="{{ progress_percent }}"
+             aria-valuemin="0" aria-valuemax="100">
+          <small style="font-size: 0.8rem;">{{ progress_percent }}%</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="mb-3">
+      <h6 class="mb-1" style="font-size: 0.9rem;">Required Documents</h6>
+      <ul class="list-group list-group-flush">
+        {% for doc in document_status %}
+          <li class="list-group-item d-flex justify-content-between align-items-center border-0 p-1 mb-1 rounded shadow-sm" style="font-size: 0.85rem;">
+            <span>{{ doc.type }}</span>
+            <span>
+              {% if doc.uploaded %}
+                {% if doc.verified %}
+                  <span class="badge bg-success">✅ Verified</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">⏳ Pending</span>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-danger">❌ Not Uploaded</span>
+                <a href="{% url 'upload_document' %}?type={{ doc.type }}" class="btn btn-sm btn-outline-primary ms-1" style="font-size: 0.75rem; padding: 0.15rem 0.3rem;">Upload</a>
+              {% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Enrollment Letter -->
+    <div class="mb-2" style="font-size: 0.85rem;">
+      <strong>Enrollment Letter:</strong>
+      {% if letter %}
+        {% if letter.is_signed %}
+          <span class="badge bg-success">✅ Confirmed</span> (Signed)
+        {% else %}
+          <span class="badge bg-warning text-dark">⏳ Pending</span>
+          <a href="{% url 'confirm_enrollment' %}" class="btn btn-sm btn-primary ms-1" style="font-size: 0.75rem; padding: 0.15rem 0.3rem;">Sign Now</a>
+        {% endif %}
+      {% else %}
+        <span class="badge bg-danger">⏳ Not Available</span>
+      {% endif %}
+    </div>
+
+    <!-- ID Card -->
+    <div style="font-size: 0.85rem;">
+      <strong>ID Card:</strong>
+      {% if id_card_status == "✅ Issued" %}
+        <span class="badge bg-success">{{ id_card_status }}</span>
+        {% if id_card %} on {{ id_card.issued_at|date:"d M, Y" }}{% endif %}
+        <a href="{% url 'view_id_card' %}" class="btn btn-sm btn-primary ms-1" style="font-size: 0.75rem; padding: 0.15rem 0.3rem;">🖨️ Download</a>
+      {% else %}
+        <span class="badge bg-warning text-dark">{{ id_card_status }}</span>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

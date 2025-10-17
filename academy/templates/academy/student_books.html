@@ -1,0 +1,40 @@
+{% extends "academy/base.html" %}
+{% block title %}My Books{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3 class="fw-bold text-center mb-4">📚 Books & Study Materials</h3>
+
+  {% if books %}
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle text-center">
+      <thead class="table-primary">
+        <tr>
+          <th>Book Title</th>
+          <th>Issue Date</th>
+          <th>Return Date</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr>
+          <td>{{ book.title }}</td>
+          <td>{{ book.issue_date }}</td>
+          <td>{{ book.return_date|default:"-" }}</td>
+          <td>
+            {% if book.file %}
+              <a href="{{ book.file.url }}" class="btn btn-sm btn-success" target="_blank">Download</a>
+            {% else %}
+              <span class="text-muted">Not Available</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-center text-muted">No books have been issued yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -2,25 +2,88 @@
 {% block title %}Issue Book{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h3>📚 Issue Book</h3>
-    <form method="post" class="mt-3">
-        {% csrf_token %}
-        <div class="mb-3">
-            <label for="student" class="form-label">Select Student</label>
-            <select name="student" id="student" class="form-select">
-                {% for student in students %}
-                    <option value="{{ student.id }}">{{ student.user.get_full_name }}</option>
-                {% endfor %}
-            </select>
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-sm border-0" style="max-width: 550px; width: 100%; border-radius: 15px;">
+        <div class="card-header text-white fw-semibold text-center"
+             style="background: linear-gradient(135deg, #007bff, #00b4ff); border-top-left-radius: 15px; border-top-right-radius: 15px; font-size: 1.1rem;">
+            📚 Issue Book
         </div>
 
-        <div class="mb-3">
-            <label for="title" class="form-label">Book Title</label>
-            <input type="text" name="title" id="title" class="form-control" required>
-        </div>
+        <div class="card-body p-4">
+            <form method="post" class="mt-2">
+                {% csrf_token %}
 
-        <button type="submit" class="btn btn-primary">Issue Book</button>
-    </form>
+                <div class="mb-3">
+                    <label for="student" class="form-label fw-semibold">Select Student</label>
+                    <select name="student" id="student" class="form-select rounded-3 shadow-sm">
+                        {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.user.get_full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label fw-semibold">Book Title</label>
+                    <input type="text" name="title" id="title" class="form-control rounded-3 shadow-sm" required>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary px-4 rounded-3 fw-semibold">Issue Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f6f9;
+    }
+
+    label {
+        color: #333;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        font-size: 0.95rem;
+        padding: 8px 10px;
+        border: 1px solid #ced4da;
+        background-color: #fafafa;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        background-color: #fff;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff, #00b4ff);
+        border: none;
+        font-weight: 600;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+    }
+
+    .card {
+        background: #ffffff;
+    }
+
+    @media (max-width: 576px) {
+        .card {
+            margin: 0 10px;
+        }
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
 {% endblock %}

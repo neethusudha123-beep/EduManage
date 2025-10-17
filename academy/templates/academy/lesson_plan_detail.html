@@ -2,53 +2,63 @@
 {% block title %}Lesson Plan - {{ batch.name }}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container mt-5">
 
     <!-- Lesson Plan Header -->
-    <h2>Lesson Plan for Batch: {{ batch.name }}</h2>
-    <p><strong>Course:</strong> {{ batch.course|default:"Not assigned" }}</p>
-    <p><strong>Total Sessions:</strong> {{ lesson_plan.total_sessions|default:"Not set yet" }}</p>
+    <div class="card shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-primary text-white text-center">
+            <h4 class="mb-0">Lesson Plan for Batch: {{ batch.name }}</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Course:</strong> {{ batch.course|default:"Not assigned" }}</p>
+            <p><strong>Total Sessions:</strong> {{ lesson_plan.total_sessions|default:"Not set yet" }}</p>
 
-    <!-- Buttons -->
-    <div class="mb-3">
-        <a href="{% url 'lesson_plan_edit' batch.id %}" class="btn btn-warning">
-            Edit Lesson Plan
-        </a>
-        <a href="{% url 'lesson_progress_add' batch.id %}" class="btn btn-success">
-            Add Lesson Progress
-        </a>
+            <!-- Buttons -->
+            <div class="mb-3 d-flex gap-2">
+                <a href="{% url 'lesson_plan_edit' batch.id %}" class="btn btn-warning">✏️ Edit Lesson Plan</a>
+                <a href="{% url 'lesson_progress_add' batch.id %}" class="btn btn-success">➕ Add Lesson Progress</a>
+            </div>
+
+            <!-- Syllabus -->
+            <h5 class="mt-4">📖 Syllabus</h5>
+            <p>{{ lesson_plan.syllabus|linebreaks|default:"Not set yet" }}</p>
+        </div>
     </div>
 
-    <!-- Syllabus -->
-    <h3 class="mt-4">Syllabus</h3>
-    <p>{{ lesson_plan.syllabus|linebreaks|default:"Not set yet" }}</p>
-
     <!-- Lesson Progress Table -->
-    <h3 class="mt-4">Lesson Progress</h3>
-    {% if progress_list %}
-        <table class="table table-bordered table-striped">
-            <thead class="table-light">
-                <tr>
-                    <th>Date</th>
-                    <th>Topic</th>
-                    <th>Notes</th>
-                    <th>Updated By</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for progress in progress_list %}
-                <tr>
-                    <td>{{ progress.date|date:"d M Y" }}</td>
-                    <td>{{ progress.topic }}</td>
-                    <td>{{ progress.notes|linebreaks }}</td>
-                    <td>{{ progress.trainer.user.get_full_name|default:"Unknown" }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <p class="text-muted">No lesson progress recorded yet.</p>
-    {% endif %}
+    <div class="card shadow-sm rounded-3">
+        <div class="card-header bg-secondary text-white text-center">
+            <h5 class="mb-0">Lesson Progress</h5>
+        </div>
+        <div class="card-body">
+            {% if progress_list %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Topic</th>
+                            <th>Notes</th>
+                            <th>Updated By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for progress in progress_list %}
+                        <tr>
+                            <td>{{ progress.date|date:"d M Y" }}</td>
+                            <td>{{ progress.topic }}</td>
+                            <td>{{ progress.notes|linebreaks }}</td>
+                            <td>{{ progress.trainer.user.get_full_name|default:"Unknown" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted">No lesson progress recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
 
 </div>
 {% endblock %}

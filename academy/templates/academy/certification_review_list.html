@@ -1,70 +1,146 @@
 {% extends "academy/base.html" %}
 {% block content %}
-<div class="container mt-4">
-    <h2>Certification Reviews</h2>
+<div class="container mt-5">
 
-    <!-- Pending -->
-    <h4 class="mt-3">🟡 Pending Reviews</h4>
-    {% if pending_reviews %}
-        <ul class="list-group mb-4">
-            {% for cert in pending_reviews %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
-                    {% if cert.eligible %}
-                        <span class="badge bg-success ms-2">Eligible</span>
-                    {% else %}
-                        <span class="badge bg-secondary ms-2">Not Eligible</span>
-                    {% endif %}
-                </div>
-                <a href="{% url 'certification_review' cert.student.id %}" class="btn btn-sm btn-primary">
-                    Review
-                </a>
-            </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="text-muted">No students pending certification review.</p>
-    {% endif %}
+    <!-- Page Title -->
+    <h2 class="text-center mb-4 fw-bold" style="color: #004aad;">Certification Reviews</h2>
 
-    <!-- Reviewed -->
-    <h4>✅ Reviewed Students (Waiting for Admin)</h4>
-    {% if reviewed %}
-        <ul class="list-group mb-4">
-            {% for cert in reviewed %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
-                    {% if cert.eligible %}
-                        <span class="badge bg-success ms-2">Eligible</span>
-                    {% else %}
-                        <span class="badge bg-secondary ms-2">Not Eligible</span>
-                    {% endif %}
-                </div>
-                <span class="text-muted">Trainer approved</span>
-            </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="text-muted">No reviewed certifications yet.</p>
-    {% endif %}
+    <!-- PENDING REVIEWS -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h4 class="fw-semibold text-warning mb-3">🟡 Pending Reviews</h4>
+            {% if pending_reviews %}
+                <ul class="list-group list-group-flush">
+                    {% for cert in pending_reviews %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cert.student.user.first_name }} {{ cert.student.user.last_name }}</strong>
+                            <span class="text-muted small ms-2">
+                                ({{ cert.student.batch.name|default:"No Batch Assigned" }})
+                            </span>
+                            {% if cert.eligible %}
+                                <span class="badge bg-success ms-2">Eligible</span>
+                            {% else %}
+                                <span class="badge bg-secondary ms-2">Not Eligible</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'certification_review' cert.student.id %}"
+                           class="btn btn-sm btn-primary px-3">
+                            Review
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">No students pending certification review.</p>
+            {% endif %}
+        </div>
+    </div>
 
-    <!-- Issued -->
-    <h4>🏆 Issued Certificates</h4>
-    {% if issued %}
-        <ul class="list-group">
-            {% for cert in issued %}
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <div>
-                    {{ cert.student.user.first_name }} {{ cert.student.user.last_name }}
-                    <span class="badge bg-info ms-2">Issued on {{ cert.issued_on }}</span>
-                </div>
-                <span class="text-success fw-bold">✔ Certificate Issued</span>
-            </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p class="text-muted">No certificates issued yet.</p>
-    {% endif %}
+    <!-- REVIEWED STUDENTS -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h4 class="fw-semibold text-success mb-3">✅ Reviewed Students (Waiting for Admin)</h4>
+            {% if reviewed %}
+                <ul class="list-group list-group-flush">
+                    {% for cert in reviewed %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cert.student.user.first_name }} {{ cert.student.user.last_name }}</strong>
+                            <span class="text-muted small ms-2">
+                                ({{ cert.student.batch.name|default:"No Batch Assigned" }})
+                            </span>
+                            {% if cert.eligible %}
+                                <span class="badge bg-success ms-2">Eligible</span>
+                            {% else %}
+                                <span class="badge bg-secondary ms-2">Not Eligible</span>
+                            {% endif %}
+                        </div>
+                        <span class="text-muted small">Trainer Approved</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">No reviewed certifications yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ISSUED CERTIFICATES -->
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-body">
+            <h4 class="fw-semibold text-info mb-3">🏆 Issued Certificates</h4>
+            {% if issued %}
+                <ul class="list-group list-group-flush">
+                    {% for cert in issued %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ cert.student.user.first_name }} {{ cert.student.user.last_name }}</strong>
+                            <span class="text-muted small ms-2">
+                                ({{ cert.student.batch.name|default:"No Batch Assigned" }})
+                            </span>
+                            <span class="badge bg-info text-dark ms-2">
+                                Issued on {{ cert.issued_on|date:"d M, Y" }}
+                            </span>
+                        </div>
+                        <span class="text-success fw-semibold">✔ Certificate Issued</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted mb-0">No certificates issued yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* General Page Styling */
+    h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .card {
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .list-group-item {
+        border: none;
+        border-bottom: 1px solid #f0f0f0;
+        padding: 12px 15px;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .list-group-item:hover {
+        background-color: #f8faff;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+
+    .btn-sm {
+        border-radius: 5px;
+    }
+
+    @media (max-width: 768px) {
+        h2 {
+            font-size: 1.5rem;
+        }
+        .list-group-item {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .list-group-item .btn {
+            margin-top: 8px;
+            width: 100%;
+        }
+    }
+</style>
 {% endblock %}

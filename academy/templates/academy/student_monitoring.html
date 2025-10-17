@@ -1,0 +1,45 @@
+{% extends "academy/base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Heading -->
+    <h2 class="text-center mb-4">Student Monitoring - {{ batch.name }}</h2>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered align-middle">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Student</th>
+                    <th>Attendance %</th>
+                    <th>Average Marks</th>
+                    <th>Assignments Submitted</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in student_data %}
+                <tr class="text-center">
+                    <td class="text-start">{{ item.student.first_name }} {{ item.student.last_name }}</td>
+                    <td>
+                        <div class="progress" style="height:20px;">
+                            <div class="progress-bar bg-success" role="progressbar"
+                                 style="width: {{ item.attendance_percent }}%;"
+                                 aria-valuenow="{{ item.attendance_percent }}"
+                                 aria-valuemin="0" aria-valuemax="100">
+                                {{ item.attendance_percent }}%
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ item.avg_marks }}</td>
+                    <td>{{ item.submitted_assignments }}/{{ item.total_assignments }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">No students found for this batch.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

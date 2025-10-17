@@ -1,253 +1,580 @@
-{% extends "academy/base.html" %}
 {% load static %}
 
-{% block title %}BDM Dashboard{% endblock %}
 
-{% block content %}
-<div class="container-fluid">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BDM Dashboard</title>
+     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
 
-  <!-- BDM Welcome Header with Personal Info -->
-<!-- BDM Welcome Header with Personal Info -->
-<div class="d-flex align-items-start mb-4 p-3 bg-light rounded shadow-sm">
-    {% if bdm_user.profile_image %}
-        <img src="{{ bdm_user.profile_image.url }}" alt="Profile"
-             class="rounded-circle me-3"
-             style="width:70px; height:70px; object-fit:cover; border:1px solid #ccc;">
-    {% else %}
-        <img src="{% static 'academy/default_profile.png' %}" alt="Profile"
-             class="rounded-circle me-3"
-             style="width:70px; height:70px; object-fit:cover; border:1px solid #ccc;">
-    {% endif %}
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <div class="d-flex flex-column">
-        <h2 class="mb-1">{{ bdm_user.first_name }} {{ bdm_user.last_name }}</h2>
-        <small class="text-muted mb-2">Business Development Manager</small>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-        <p class="mb-1"><strong>Email:</strong> {{ bdm_user.email }}</p>
-        <p class="mb-1"><strong>Phone:</strong> {{ bdm_user.phone|default:"N/A" }}</p>
-        {% if bdm_user.experience_level %}
-            <p class="mb-1"><strong>Expertise:</strong> {{ bdm_user.experience_level }} </p>
-        {% endif %}
-        {% if bdm_user.date_of_joining %}
-            <p class="mb-1"><strong>Date of Joining:</strong> {{ bdm_user.date_of_joining|date:"d M, Y" }}</p>
-        {% endif %}
-    </div>
-
-    <div class="ms-auto">
-        <a href="{% url 'add_student' %}" class="btn btn-primary">+ Add Student</a>
-    </div>
-</div>
-
-
-    <!-- Quick Actions -->
-<div class="row">
-    <div class="col-md-4">
-        <div class="list-group shadow-sm">
-            <a href="{% url 'staff_leave_request' %}" class="list-group-item list-group-item-action">
-                📅 Apply for Leave
-            </a>
-
-
-        </div>
-    </div>
-</div>
-
-    <!-- Summary Row 1: Leads, Students, Payments, Onboarding -->
-    <div class="row g-4 mb-5">
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body">
-                    <h5>Total Leads</h5>
-                    <h3 class="fw-bold">{{ total_leads }}</h3>
-                    <a href="{% url 'leads_list' %}" class="btn btn-sm btn-primary mt-2">View Leads</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body">
-                    <h5>Total Students</h5>
-                    <h3 class="fw-bold">{{ total_students }}</h3>
-                    <a href="{% url 'students_list' %}" class="btn btn-sm btn-success mt-2">View Students</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body">
-                    <h5>Total Payments</h5>
-                    <h3 class="fw-bold text-success">{{ total_payments }}</h3>
-                    <a href="{% url 'payments_list' %}" class="btn btn-sm btn-success mt-2">View Payments</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm border-0 rounded-3 h-100">
-                <div class="card-body">
-                    <h5 class="text-center">Onboarding Tasks</h5>
-                    <ul class="list-unstyled mb-3">
-                        <li>
-                            Documents:
-                            {% if unverified_documents_count == 0 %}
-                                <span class="badge bg-success">✅ {{ unverified_documents_count }}</span>
-                            {% else %}
-                                <span class="badge bg-warning text-dark">⏳ {{ unverified_documents_count }}</span>
-                            {% endif %}
-                        </li>
-                        <li>
-                            Enrollment Letter:
-                            {% if unsigned_enrollment_count == 0 %}
-                                <span class="badge bg-success">✅ {{ unsigned_enrollment_count }}</span>
-                            {% else %}
-                                <span class="badge bg-warning text-dark">⏳ {{ unsigned_enrollment_count }}</span>
-                            {% endif %}
-                        </li>
-                        <li>
-                            ID Card:
-                            {% if unissued_idcards_count == 0 %}
-                                <span class="badge bg-success">✅ {{ unissued_idcards_count }}</span>
-                            {% else %}
-                                <span class="badge bg-warning text-dark">⏳ {{ unissued_idcards_count }}</span>
-                            {% endif %}
-                        </li>
-                    </ul>
-                    <a href="{% url 'document_list' %}" class="btn btn-sm btn-warning w-100 mb-1">Verify Documents</a>
-                    <a href="{% url 'enrollment_list' %}" class="btn btn-sm btn-info w-100 mb-1">Check Enrollment</a>
-                    <a href="{% url 'id_card_list' %}" class="btn btn-sm btn-success w-100">Issue ID Cards</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-       <!-- Telecaller & Payment Row -->
-    <div class="row g-4 mb-5">
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body">
-                    <h5>Telecaller Management</h5>
-                    <a href="{% url 'add_telecaller' %}" class="btn btn-sm btn-primary mt-2">+ Add Telecaller</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body d-grid gap-2">
-                    <h5>Manage Payments</h5>
-                    <a href="{% url 'bdm_add_payment_page' %}" class="btn btn-success btn-sm w-100">View Payments</a>
-                    <a href="{% url 'bdm_add_payment_page' %}" class="btn btn-primary btn-sm w-100">+ Add Payment</a>
-                </div>
-            </div>
-        </div>
-        <!-- Total Batches Card moved here -->
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 rounded-3 h-100 text-center">
-                <div class="card-body">
-                    <h5>Total Batches</h5>
-                    <h3 class="fw-bold text-primary">{{ total_batches }}</h3>
-                    <a href="{% url 'batches_list' %}" class="btn btn-sm btn-primary mt-2">Manage Batches</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- LMS & Books Row -->
-    <div class="row g-4 mb-5">
-        <div class="col-md-6">
-            <div class="card mb-4">
-                <div class="card-header bg-info text-white">🎓 LMS Content</div>
-                <div class="card-body">
-                    {% if lms_contents %}
-                        <ul class="list-group">
-                            {% for content in lms_contents %}
-                                <li class="list-group-item d-flex justify-content-between">
-                                    {{ content.title }}
-                                    <a href="{% url 'lms_content_edit' content.id %}" class="btn btn-sm btn-warning">Edit</a>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <a href="{% url 'lms_content_list' %}" class="btn btn-primary mt-2">Manage All</a>
-                    {% else %}
-                        <p class="text-muted">No LMS content yet.</p>
-                        <a href="{% url 'lms_content_add' %}" class="btn btn-success">Add Content</a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card mb-4">
-                <div class="card-header bg-warning">📚 Books Issued</div>
-                <div class="card-body">
-                    {% if books_issued %}
-                        <ul class="list-group">
-                            {% for book in books_issued %}
-                                <li class="list-group-item">
-                                    {{ book.title }} — {{ book.student.user.get_full_name }}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <a href="{% url 'books_issued_list' %}" class="btn btn-primary mt-2">Manage Books</a>
-                    {% else %}
-                        <p class="text-muted">No books issued yet.</p>
-                    {% endif %}
-                    <a href="{% url 'issue_book' %}" class="btn btn-warning mt-2">📚 Issue Book</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Placement Activities -->
-    <div class="card mb-4">
-        <div class="card-header bg-info text-white">💼 Placement Activities</div>
-        <div class="card-body">
-            {% if placement_activities %}
-                <ul class="list-group mb-3">
-                    {% for activity in placement_activities %}
-                        <li class="list-group-item">
-                            <strong>{{ activity.student.user.get_full_name }}</strong> —
-                            {{ activity.company }} ({{ activity.role }})
-                            <span class="badge bg-secondary">{{ activity.status }}</span>
-                            <small class="text-muted float-end">{{ activity.drive_date|date:"M d, Y" }}</small>
-                            <a href="{% url 'placement_activity_list' activity.student.id %}" class="btn btn-sm btn-link">View</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            {% else %}
-                <p class="text-muted">No placement activities yet.</p>
-            {% endif %}
-
-            <div class="mt-3 d-flex align-items-center gap-2">
-                <select id="studentSelect" class="form-select w-auto">
-                    <option value="">Select Student</option>
-                    {% for s in students %}
-                        <option value="{{ s.id }}">{{ s.user.get_full_name }}</option>
-                    {% endfor %}
-                </select>
-                <button id="addBtn" class="btn btn-warning">➕ Add Activity</button>
-            </div>
-        </div>
-    </div>
-
-
-
-
-
-    <!-- Reports Button -->
-    <div class="text-center mb-5">
-        <a href="{% url 'reports_dashboard' %}" class="btn btn-info btn-lg">📊 View Reports & Analytics</a>
-    </div>
-
-</div>
-
-<script>
-    document.getElementById('addBtn').addEventListener('click', function() {
-        const studentId = document.getElementById('studentSelect').value;
-        if(studentId) {
-            window.location.href = `/placement/${studentId}/add/`;
-        } else {
-            alert('Please select a student first.');
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f6f9;
         }
-    });
-</script>
 
-{% endblock %}
+        /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 15px 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .navbar .brand {
+      color: white;
+      font-size: 26px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+    }
+    .navbar ul li a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 50px;
+      transition: 0.3s;
+    }
+    .navbar ul li a:hover {
+      background-color: black;
+      color: white;
+    }
+    .navbar-icons i {
+      font-size: 22px;
+      color: white;
+      margin-left: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .navbar-icons i:hover {
+      color: black;
+    }
+
+    .navbar-icons a {
+  text-decoration: none;
+  outline: none;
+}
+
+.navbar-icons a:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+  /* Dropdown container */
+li.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* Dropdown menu hidden by default */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #007bff; /* same as menu bar color */
+    border-radius: 6px;
+    padding: 0;
+    min-width: 150px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    z-index: 100;
+    transition: opacity 0.3s;
+    opacity: 0;
+}
+
+/* Show dropdown on hover */
+li.dropdown:hover .dropdown-menu {
+    display: block;
+    opacity: 1;
+}
+
+/* Dropdown items */
+.dropdown-menu li {
+    list-style: none;
+}
+
+.dropdown-menu li a {
+    display: block;
+    padding: 10px 15px;
+    color: white; /* text color white to contrast */
+    text-decoration: none;
+    transition: background 0.3s;
+}
+
+.dropdown-menu li a:hover {
+    background-color: #0056b3; /* subtle darker hover */
+}
+        /* Banner */
+        .banner {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        .banner img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        .banner-overlay {
+            position: absolute;
+            top:0; left:0; right:0; bottom:0;
+            background: rgba(0,0,0,0.25);
+        }
+        .banner h1 {
+            position: absolute;
+            top:50%;
+            left:50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 700;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-align: center;
+            padding: 20px;
+            min-height: 180px;
+            background-color: #fff;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        .icon { font-size: 1.5rem; margin-bottom: 10px; }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        .btn-primary:hover { transform: scale(1.05); }
+
+        .btn-success { background: #28a745; border: none; }
+        .btn-success:hover { transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+        footer .social-icons a { color: #fff; margin: 0 5px; transition: color 0.3s; }
+        footer .social-icons a:hover { color: #ffd700; }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+  <nav class="navbar">
+    <a href="#" class="brand">Scholar</a>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="{% url 'profile' %}">Profile</a></li>
+
+      <li><a href="{% url 'bdm_add_payment_page' %}">Payment</a></li>
+      <li class="dropdown">
+    <a href="#">Register ▾</a>
+    <ul class="dropdown-menu">
+        <li><a href="{% url 'add_telecaller' %}">Telecaller</a></li>
+        <li><a href="{% url 'add_student' %}">Student</a></li>
+    </ul>
+</li>
+
+    </ul>
+    <div class="navbar-icons">
+<!--      <i class='bx bx-bell'></i>-->
+      <a href="{% url 'password_change' %}">
+  <i class='bx bx-cog'></i>
+</a>
+
+<a href="{% url 'profile' %}">
+  <i class='bx bx-user-circle'></i>
+</a>
+
+<a href="{% url 'logout' %}">
+  <i class='bx bx-log-out'></i>
+</a>
+
+    </div>
+  </nav>
+<!-- Banner with BDM Info and Welcome Box -->
+<!-- Banner with BDM Profile and Centered Welcome -->
+<div class="position-relative rounded mb-4" style="overflow:hidden; height:400px;">
+
+    <!-- Banner Image -->
+    <img src="{% static 'images/banner-item-01.jpg' %}"
+         alt="Banner" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.75);">
+
+    <!-- Overlay -->
+    <div style="position:absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.35); z-index:1;"></div>
+
+    <!-- Flex container for BDM and Welcome -->
+    <div class="position-absolute top-50 start-50 translate-middle d-flex flex-wrap align-items-center justify-content-between w-100 px-4"
+         style="z-index:2; gap:30px; max-width:95%;">
+
+        <!-- Left: BDM Profile -->
+        <div class="d-flex flex-column align-items-center align-items-md-start text-white p-4"
+             style="background: rgba(0,0,0,0.35); border-radius:20px; box-shadow:0 5px 25px rgba(0,0,0,0.5); min-width:260px;">
+            <img src="{% if bdm_user.profile_image %}{{ bdm_user.profile_image.url }}{% else %}{% static 'images/default_profile.png' %}{% endif %}"
+                 alt="BDM Profile" style="width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid #667eea; margin-bottom:15px;">
+
+            <h4 class="fw-bold mb-0">{{ bdm_user.first_name }} {{ bdm_user.last_name }}</h4>
+            <small class="text-light mb-2">Business Development Manager</small>
+
+            <p class="mb-1"><i class="fa-solid fa-envelope me-1 text-primary"></i>{{ bdm_user.email }}</p>
+            <p class="mb-1"><i class="fa-solid fa-phone me-1 text-success"></i>{{ bdm_user.phone|default:"N/A" }}</p>
+            {% if bdm_user.experience_level %}
+            <p class="mb-1"><i class="fa-solid fa-briefcase me-1 text-secondary"></i>{{ bdm_user.experience_level }}</p>
+            {% endif %}
+            {% if bdm_user.date_of_joining %}
+            <p class="mb-1"><i class="fa-solid fa-calendar-day me-1 text-info"></i>Joined {{ bdm_user.date_of_joining|date:"d M, Y" }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Right: Centered Welcome Box -->
+        <div class="flex-fill d-flex justify-content-center">
+            <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius:20px; padding:40px;
+                        box-shadow:0 5px 25px rgba(0,0,0,0.5); max-width:600px; text-align:center;">
+                <h1 class="fw-bold mb-3" style="color:white; font-size:2.4rem; font-style:italic; text-shadow:0 3px 15px rgba(0,0,0,0.7);">
+                    Welcome, {{ bdm_user.first_name }} {{ bdm_user.last_name }}
+                </h1>
+                <p class="mb-4" style="color:white; font-size:1.2rem; font-style:italic; line-height:1.6; text-shadow:0 2px 10px rgba(0,0,0,0.5);">
+                    Track leads, manage students and payments, monitor your team, and make insightful decisions effortlessly.
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- Image-Based Dashboard Cards -->
+<!-- Advanced Bright Dashboard Cards -->
+<div class="container-fluid px-4">
+  <div class="row g-4 mb-5">
+
+    <style>
+      .dashboard-card {
+        height: 180px;
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .dashboard-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.9); /* 🔆 Brighter images */
+        transition: filter 0.3s ease;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      }
+
+      .dashboard-card:hover img {
+        filter: brightness(1.05); /* Slight glow on hover */
+      }
+
+      .dashboard-content {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.15); /* 🌤 Lighter overlay */
+        transition: background 0.3s ease;
+      }
+
+      .dashboard-card:hover .dashboard-content {
+        background: rgba(0, 0, 0, 0.25); /* Slightly darker on hover */
+      }
+
+      .dashboard-number {
+        background: rgba(255, 255, 255, 0.95);
+        color: #000;
+        font-weight: 700;
+        font-size: 1.2rem;
+        border-radius: 50%;
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .dashboard-title {
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+    </style>
+
+    <!-- Leads -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'leads_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/leads.jpg' %}" alt="Leads">
+          <div class="dashboard-content">
+<!--            <div class="dashboard-number">{{ total_leads }}</div>-->
+            <div class="dashboard-title"> Leads</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Students -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'students_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/course-02.jpg' %}" alt="Students">
+          <div class="dashboard-content">
+<!--            <div class="dashboard-number">{{ total_students }}</div>-->
+            <div class="dashboard-title">Students</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Payments -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'payments_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/payments.jpg' %}" alt="Payments">
+          <div class="dashboard-content">
+<!--            <div class="dashboard-number">{{ total_payments }}</div>-->
+            <div class="dashboard-title">Finance</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Batches -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'batches_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/course-04.jpg' %}" alt="Batches">
+          <div class="dashboard-content">
+<!--            <div class="dashboard-number">{{ total_batches }}</div>-->
+            <div class="dashboard-title">Batches</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Staff Leave Apply -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'staff_leave_request' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/leave.jpg' %}" alt="Leave">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Staff Leave Apply</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Telecaller -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'telecaller_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/telecaller.jpg' %}" alt="Telecaller">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Telecaller Management</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- LMS -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'lms_content_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/lms.jpg' %}" alt="LMS">
+          <div class="dashboard-content">
+            <div class="dashboard-title">LMS Content</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Books -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'books_issued_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/books.jpg' %}" alt="Books">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Books Issued</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Onboarding -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'onboarding_dashboard' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/onboarding.jpg' %}" alt="Onboarding">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Onboarding Tasks</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Placement -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'bdm_placement_page' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/placement.jpg' %}" alt="Placement">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Placements</div>
+          </div>
+        </div>
+      </a>
+    </div>
+        <!-- Announcements -->
+      <div class="col-md-3 col-sm-6">
+      <a href="{% url 'announcement_list' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/announcement.jpg' %}" alt="Placement">
+          <div class="dashboard-content">
+            <div class="dashboard-title">announcement</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+
+    <!-- Reports -->
+    <div class="col-md-3 col-sm-6">
+      <a href="{% url 'reports_dashboard' %}" class="text-decoration-none">
+        <div class="dashboard-card">
+          <img src="{% static 'images/reports.jpg' %}" alt="Reports">
+          <div class="dashboard-content">
+            <div class="dashboard-title">Reports & Analytics</div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+
+
+
+  </div>
+</div>
+
+
+<!-- Add this CSS in your <style> -->
+<style>
+.card-clickable {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-clickable:hover {
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+</style>
+
+
+
+<!-- Footer -->
+<footer style="background: linear-gradient(90deg, #667eea, #764ba2); color: #ffffff; padding: 40px 0; font-family: 'Poppins', sans-serif;">
+  <div class="container">
+    <div class="row text-md-start text-center">
+
+      <!-- About Scholar -->
+      <div class="col-md-3 mb-4">
+        <h5 class="fw-bold mb-3">Scholar Organization</h5>
+        <p style="font-size: 0.95rem; line-height: 1.6;">
+          Empowering students and professionals with quality education and skill development programs.
+        </p>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-md-3 mb-4">
+        <h5 class="fw-bold mb-3">Contact Us</h5>
+        <p style="font-size: 0.95rem; line-height: 1.6;">
+          📍 123 Scholar Street, City, Country<br>
+          ✉️ info@scholar.org<br>
+          📞 +91 98765 43210
+        </p>
+      </div>
+
+      <!-- Social Media -->
+      <div class="col-md-3 mb-4">
+        <h5 class="fw-bold mb-2">Follow Us</h5>
+        <div class="d-flex justify-content-center justify-content-md-start gap-3">
+          <a href="#" target="_blank" class="text-white fs-5"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" target="_blank" class="text-white fs-5"><i class="fab fa-twitter"></i></a>
+          <a href="#" target="_blank" class="text-white fs-5"><i class="fab fa-instagram"></i></a>
+          <a href="#" target="_blank" class="text-white fs-5"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" target="_blank" class="text-white fs-5"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-3 mb-4">
+        <h5 class="fw-bold mb-3">Quick Links</h5>
+        <ul class="list-unstyled" style="font-size: 0.95rem; line-height: 1.8;">
+          <li><a href="#" class="text-white text-decoration-none">Home</a></li>
+          <li><a href="#" class="text-white text-decoration-none">Courses</a></li>
+          <li><a href="#" class="text-white text-decoration-none">About Us</a></li>
+          <li><a href="#" class="text-white text-decoration-none">Contact</a></li>
+          <li><a href="#" class="text-white text-decoration-none">Blog</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <hr style="border-color: rgba(255,255,255,0.3);">
+
+    <!-- Footer Bottom -->
+    <div class="text-center" style="font-size:0.9rem;">
+      &copy; {{ now|date:"Y" }} Scholar Organization. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

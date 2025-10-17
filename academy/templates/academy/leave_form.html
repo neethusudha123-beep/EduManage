@@ -2,13 +2,15 @@
 {% block title %}Apply Leave{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Apply Leave</h2>
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 class="text-center mb-4">Apply Leave</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Submit Leave</button>
-        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        <div class="d-flex justify-content-center gap-2">
+            <button type="submit" class="btn btn-primary">Submit Leave</button>
+            <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
 </div>
 {% endblock %}

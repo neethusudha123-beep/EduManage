@@ -62,8 +62,8 @@ urlpatterns=[
 
     path('trainer/courses/', views.trainer_courses, name='trainer_courses'),
 
-    path('onboarding/', views.onboarding_list, name='onboarding_list'),
-    path('onboarding/<int:student_id>/', views.manage_onboarding, name='manage_onboarding'),
+    # path('onboarding/', views.onboarding_list, name='onboarding_list'),
+    # path('onboarding/<int:student_id>/', views.manage_onboarding, name='manage_onboarding'),
 
     # Batches
     path('batches/', views.batches_list, name='batches_list'),
@@ -71,13 +71,13 @@ urlpatterns=[
     path('batches/edit/<int:batch_id>/', views.edit_batch, name='edit_batch'),
     path('student/add/', views.add_student, name='add_student'),
 
-    # Attendance
-    path('attendance/<int:batch_id>/', views.attendance_list, name='attendance_list'),
-    path('attendance/add/<int:batch_id>/', views.add_attendance, name='add_attendance'),
-
-    # Feedback
-    path('feedback/<int:batch_id>/', views.feedback_list, name='feedback_list'),
-    path('feedback/add/<int:batch_id>/', views.add_feedback, name='add_feedback'),
+    # # Attendance
+    # path('attendance/<int:batch_id>/', views.attendance_list, name='attendance_list'),
+    # path('attendance/add/<int:batch_id>/', views.add_attendance, name='add_attendance'),
+    #
+    # # Feedback
+    # path('feedback/<int:batch_id>/', views.feedback_list, name='feedback_list'),
+    # path('feedback/add/<int:batch_id>/', views.add_feedback, name='add_feedback'),
 
     # # Student Issues
     # path('issues/', views.issues_list, name='issues_list'),
@@ -110,18 +110,19 @@ urlpatterns=[
     # Certification
     path("trainer/certification/reviews/", views.certification_review_list, name="certification_review_list"),
     path("trainer/certification/review/<int:student_id>/", views.certification_review, name="certification_review"),
-    path("bdm/certification/issue/<int:student_id>/", views.certification_issue, name="certification_issue"),
+    # path("bdm/certification/issue/<int:student_id>/", views.certification_issue, name="certification_issue"),
     path("student/certification/confirm/", views.certification_confirm_details, name="certification_confirm_details"),
     # urls.py
     path("certificate/view/<int:cert_id>/", views.view_certificate, name="view_certificate"),
 
 
-    # Placement
+    # Placement#
+    ##bdm view###
+    path("bdm/placement/", views.bdm_placement_page, name="bdm_placement_page"),
     path("student/placement/interest/", views.placement_interest_update, name="placement_interest_update"),
     path("placement/<int:student_id>/add/", views.placement_activity_add, name="placement_activity_add"),
     path("placement/<int:student_id>/", views.placement_activity_list, name="placement_activity_list"),
-
-    # Leave
+ # Leave
     path("student/leave/apply/", views.leave_apply, name="leave_apply"),
     path("trainer/leave/reviews/", views.leave_review_list, name="leave_review_list"),
     path("trainer/leave/<int:leave_id>/<str:decision>/", views.leave_review, name="leave_review"),
@@ -136,6 +137,9 @@ urlpatterns=[
 
 
     #student onboarding
+
+    ###bdm view####
+    path('onboarding-dashboard/', views.onboarding_dashboard, name='onboarding_dashboard'),
     # Student side
     path("documents/upload/", views.upload_document, name="upload_document"),
 
@@ -154,9 +158,9 @@ urlpatterns=[
 
 
     # Admin dashboard
-    path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
-    path('admin-certification/<int:cert_id>/', views.admin_certification_review, name='admin_certification_review'),
-    path('admin-certifications/pending/', views.admin_certification_list, name='admin_certification_list'),
+    # path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    # path('admin-certification/<int:cert_id>/', views.admin_certification_review, name='admin_certification_review'),
+    # path('admin-certifications/pending/', views.admin_certification_list, name='admin_certification_list'),
     path("certificate/download/<int:cert_id>/", views.download_certificate, name="download_certificate"),
 
     #Book &LMS###
@@ -186,6 +190,7 @@ urlpatterns=[
 
     ##Tele aller
     path("add-telecaller/", views.add_telecaller, name="add_telecaller"),
+    path('telecallers/', views.telecaller_list, name='telecaller_list'),
     path("lead/<int:lead_id>/assign/", views.assign_lead, name="lead_assign"),
 
     ###staff leave request####
@@ -215,7 +220,71 @@ urlpatterns=[
     path("substitute/complete/<int:pk>/", views.complete_substitute_request, name="complete_substitute_request"),
 
  ###forgot pwd###
-    path('reset-password/', views.reset_password, name='reset_password')
+    path('reset-password/', views.reset_password, name='reset_password'),
+
+    ###courses#############
+    path('courses/web-development/', views.web_development, name='web_development'),
+    path('course/data-science/', views.data_science, name='data_science'),
+    path('course/digital-marketing/', views.digital_marketing, name='digital_marketing'),
+    path('course/ui-ux-design/', views.ui_ux_design, name='ui_ux_design'),
+
+    #trainerbatch view
+ # urls.py
+    path('dashboard/my-batches/', views.trainer_my_batches, name='trainer_my_batches'),
+   ##trainer pending leave approval ###
+    path('trainer/pending-leaves/', views.trainer_pending_leaves, name='trainer_pending_leaves'),
+
+   ##past leaves##
+    path('trainer/past-leaves/', views.trainer_past_leaves, name='trainer_past_leaves'),
+
+
+    ###student lesson progress######
+     path('trainer/batch/<int:batch_id>/students-progress/',views.student_lesson_progress_view,name='student_lesson_progress'),
+# URL for student lesson & attendance progress
+     path('student/batch/<int:batch_id>/progress/',views.my_progress_dashboard,name='my_progress_dashboard'),
+
+ ###online class###
+ # Trainer URLs
+     path('trainer/online-classes/', views.trainer_online_classes, name='trainer_online_classes'),
+     path('trainer/online-classes/add/', views.create_online_class, name='create_online_class'),
+
+ # Student URLs
+     path('student/online-classes/', views.student_online_classes, name='student_online_classes'),
+
+ ###student profile view######
+     path('student/profile_-view/', views.student_profile_view, name='student_profile_view'),
+ ###student lessson progress###
+     path('student/learning-progress/',views.student_learning_progress,name='student_learning_progress'),
+ ##lms and Book
+     path("student/lms/", views.student_lms, name="student_lms"),
+     path("student/books/", views.student_books, name="student_books"),
+     path("student/certification/", views.student_certification_status, name="student_certification_status"),
+     path('student/onboarding/', views.student_onboarding_status, name='student_onboarding_status'),
+     path('student/scheduled-exams/', views.student_scheduled_exams, name='student_scheduled_exams'),
+
+     ##announcement###
+ # For students to view announcements
+     path('announcements/student/', views.student_announcements, name='student_announcements'),
+
+ # For trainer/BDM to view all announcements
+    path('announcements/', views.announcement_list, name='announcement_list'),
+
+ # For creating announcement
+    path('announcements/create/', views.create_announcement, name='create_announcement'),
+# For viewing a single announcement
+    path('announcements/<int:pk>/', views.announcement_detail, name='announcement_detail'),
+
+
+ ###assignment####
+    path('assignments/create/', views.create_assignment, name='create_assignment'),
+    path('assignments/trainer/', views.trainer_assignments, name='trainer_assignments'),
+    path('assignments/<int:assignment_id>/submissions/', views.view_submissions, name='view_submissions'),
+
+    path('assignments/student/', views.student_assignments, name='student_assignments'),
+    path('assignments/<int:assignment_id>/submit/', views.submit_assignment, name='submit_assignment'),
+
+    ##student monitoring###
+    path('trainer/batch/<int:batch_id>/monitoring/', views.student_monitoring, name='student_monitoring'),
 
 
 

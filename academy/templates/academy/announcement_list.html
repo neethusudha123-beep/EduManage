@@ -1,0 +1,71 @@
+{% extends "academy/base.html" %}
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">📢 Announcements</h3>
+        <a href="{% url 'create_announcement' %}" class="btn btn-success">➕ Create Announcement</a>
+    </div>
+
+    {% if announcements %}
+        <!-- ====== Card View ====== -->
+        <div class="row g-3 mb-5">
+            {% for announcement in announcements %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm rounded-3 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ announcement.title }}</h5>
+                            <p class="card-text">{{ announcement.message|truncatewords:30 }}</p>
+                        </div>
+                        <div class="card-footer text-muted d-flex justify-content-between align-items-center">
+                            <small>
+                                {{ announcement.created_at|date:"d M, Y H:i" }}
+                                {% if announcement.created_by %}
+                                    • By {{ announcement.created_by.get_full_name|default:announcement.created_by.username }}
+                                {% endif %}
+                            </small>
+                            <a href="{% url 'announcement_detail' announcement.id %}" class="btn btn-sm btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- ====== Table View ====== -->
+        <h5 class="mb-3">📋 All Announcements (Table View)</h5>
+        <div class="table-responsive shadow-sm">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Title</th>
+                        <th>Posted On</th>
+                        <th>Created By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for announcement in announcements %}
+                    <tr>
+                        <td>{{ announcement.title }}</td>
+                        <td>{{ announcement.created_at|date:"d M, Y H:i" }}</td>
+                        <td>
+                            {% if announcement.created_by %}
+                                {{ announcement.created_by.get_full_name|default:announcement.created_by.username }}
+                            {% else %}
+                                <em class="text-muted">Unknown</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'announcement_detail' announcement.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-center text-muted">No announcements available.</p>
+    {% endif %}
+</div>
+{% endblock %}

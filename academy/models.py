@@ -140,6 +140,26 @@ class Student(models.Model):
         """Return plain password if available (for success message)"""
         return getattr(self, "_plain_password", None)
 
+    @property
+    def lesson_progress_percent(self):
+        """
+        Returns the student's own lesson progress based on attendance and lesson plan.
+        Only counts lessons the student attended.
+        """
+        total_sessions = self.batch.lesson_plan.total_sessions if hasattr(self.batch, "lesson_plan") else 0
+
+        if total_sessions == 0:
+            return 0
+
+        # Count number of lessons student attended (Present)
+        attended_dates = self.attendance.filter(status="Present").values_list("date", flat=True).distinct()
+
+        # Count how many of these dates actually have a lesson entry
+        lessons_done = self.batch.progress_entries.filter(date__in=attended_dates).count()
+
+        return round((lessons_done / total_sessions) * 100, 2)
+
+
 # ------------------ Counselor ------------------DElete part###
 class Counselor(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, blank=True, null=True)
@@ -275,8 +295,8 @@ class Batch(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.course}"
-######################################################Delete part###
 
+######################################################
 class Attendance(models.Model):
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="attendance")
     batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="attendance")
@@ -646,3 +666,56 @@ class SubstituteRequest(models.Model):
 
     def __str__(self):
         return f"{self.batch} | {self.date} | by {self.created_by}"
+
+
+##online class
+class OnlineClass(models.Model):
+    batch = models.ForeignKey(Batch, on_delete=models.CASCADE)
+    trainer = models.ForeignKey(Trainer, on_delete=models.CASCADE)
+    title = models.CharField(max_length=200)
+    meeting_link = models.URLField()
+    date_time = models.DateTimeField()
+    description = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.title} - {self.batch.name}"
+
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    batch = models.ForeignKey('Batch', on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    visible_to_students = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.title
+
+####assignment####
+
+
+class Assignment(models.Model):
+    trainer = models.ForeignKey("Trainer", on_delete=models.CASCADE, related_name="assignments")
+    batch = models.ForeignKey("Batch", on_delete=models.CASCADE, related_name="assignments")
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    file = models.FileField(upload_to="assignments/", blank=True, null=True)
+    due_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Submission(models.Model):
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="submissions")
+    student = models.ForeignKey("Student", on_delete=models.CASCADE, related_name="submissions")
+    file = models.FileField(upload_to="submissions/")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    grade = models.CharField(max_length=20, blank=True, null=True)
+    feedback = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.student} - {self.assignment.title}"
+

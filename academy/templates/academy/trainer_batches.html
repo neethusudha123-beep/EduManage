@@ -1,0 +1,98 @@
+{% extends "academy/base.html" %}
+{% block title %}My Batches{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Centered heading -->
+    <h3 class="mt-4 mb-2 fw-bold text-center">Your Batches</h3>
+    <hr class="w-25 mx-auto mb-4" style="border-top: 3px solid #667eea;">
+
+    {% if batches %}
+        <div class="row g-4">
+        {% for batch in batches %}
+            <div class="col-md-6">
+                <div class="card batch-card shadow-lg border-0 h-100">
+
+                    <!-- Gradient Header -->
+                    <div class="card-header text-white text-center fw-bold"
+                         style="background: linear-gradient(90deg, #667eea, #764ba2); border-top-left-radius:15px; border-top-right-radius:15px;">
+                        {{ batch.course }} - {{ batch.name }}
+                    </div>
+
+                    <div class="card-body text-center">
+
+                        <p class="text-muted mb-3">📅 Schedule: {{ batch.schedule }}</p>
+
+                        <!-- Student Feedback -->
+<!--                        <div class="card feedback-card mb-3 shadow-sm p-3 text-start">-->
+<!--                            <h6 class="card-title fw-bold">📝 Student Feedback</h6>-->
+<!--                            <p class="mb-2">View all feedback submitted by your students.</p>-->
+<!--                            <a href="{% url 'trainer_feedback' %}" class="btn btn-primary btn-sm w-100">View Feedback</a>-->
+<!--                        </div>-->
+
+                        <!-- Buttons Section -->
+                        <div class="d-flex flex-wrap gap-2 justify-content-center">
+                            <a href="{% url 'lesson_plan_detail' batch.id %}" class="btn btn-primary btn-sm flex-fill">📘 View Lesson Plan</a>
+                            <a href="{% url 'lesson_progress_add' batch.id %}" class="btn btn-secondary btn-sm flex-fill">✏️ Add Lesson Progress</a>
+                            <a href="{% url 'course_extension_request' batch.id %}" class="btn btn-warning btn-sm flex-fill">⏳ Request Extension</a>
+                            <a href="{% url 'exam_create' batch.id %}" class="btn btn-success btn-sm flex-fill">📝 Create Exam</a>
+                            <a href="{% url 'trainer_attendance_list' batch.id %}" class="btn btn-dark btn-sm flex-fill">📊 View Attendance</a>
+                            <a href="{% url 'trainer_add_attendance' batch.id %}" class="btn btn-secondary btn-sm flex-fill">➕ Add Attendance</a>
+                            <a href="#pending-leaves" class="btn btn-danger btn-sm flex-fill">🛑 Leave Requests</a>
+                            <a href="{% url 'certification_review_list' %}" class="btn btn-warning btn-sm flex-fill">✅ Certification Reviews</a>
+                            <a href="{% url 'create_substitute_request' %}" class="btn btn-primary btn-sm flex-fill">➕ New Substitute Request</a>
+                            <a href="{% url 'my_substitute_requests' %}" class="btn btn-secondary btn-sm flex-fill">📋 My Requests</a>
+                            <a href="{% url 'student_lesson_progress' batch.id %}" class="btn btn-success btn-sm flex-fill">
+                             View Student Lesson Progress
+                                </a>
+                            <a href="{% url 'student_monitoring' batch.id %}" class="btn btn-info btn-sm flex-fill">👀 Student Monitoring</a>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted text-center">No batches assigned yet.</p>
+    {% endif %}
+
+    <div class="mt-4 text-end">
+        <a href="{% url 'exam_list' %}" class="btn btn-primary shadow-sm">
+            📋 View All Exams
+        </a>
+    </div>
+
+
+
+</div>
+
+<style>
+    /* Batch Card */
+    .batch-card {
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .batch-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    /* Feedback Card */
+    .feedback-card {
+        border-radius: 12px;
+        transition: background 0.3s ease;
+        background: #f8f9fa;
+    }
+    .feedback-card:hover {
+        background: rgba(100, 149, 237, 0.1);
+    }
+
+    /* Buttons */
+    .btn.flex-fill {
+        min-width: 140px;
+    }
+</style>
+{% endblock %}

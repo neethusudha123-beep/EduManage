@@ -1,0 +1,77 @@
+{% extends "academy/base.html" %}
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Add Online / Classroom Session</h4>
+        </div>
+        <div class="card-body">
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label">Session Title</label>
+                    {{ form.title }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.batch.id_for_label }}" class="form-label">Batch</label>
+                    {{ form.batch }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.meeting_link.id_for_label }}" class="form-label">Meeting Link (if Online)</label>
+                    {{ form.meeting_link }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.date_time.id_for_label }}" class="form-label">Date & Time</label>
+                    {{ form.date_time }}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                    {{ form.description }}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Save Session</button>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Compact form inputs */
+    input, select, textarea {
+        width: 100%;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding: 6px 10px;
+        font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 3px #007bff;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .card-header h4 {
+        font-weight: 600;
+        margin: 0;
+    }
+
+    button.btn-primary {
+        font-size: 0.95rem;
+        padding: 8px;
+    }
+</style>
+{% endblock %}

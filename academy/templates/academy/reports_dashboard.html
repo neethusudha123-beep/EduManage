@@ -1,54 +1,175 @@
 {% extends "academy/base.html" %}
+
 {% block content %}
-<div class="container mt-4">
-  <h2>📊 Reports & Analytics</h2>
-  <hr>
+<div class="container mt-5">
 
-  <h4>Lead Conversion</h4>
-  <p>Total Leads: {{ total_leads }}</p>
-  <p>Converted Leads: {{ converted_leads }}</p>
-  <p>Conversion Rate: {{ conversion_rate }}%</p>
+  <h2 class="fw-bold mb-4 text-center">📊 Reports & Analytics</h2>
 
-  <h4>Admissions</h4>
-  <p>Total Students: {{ total_students }}</p>
-  <p>New Students This Month: {{ new_students }}</p>
+  <!-- ---------------- KPI Cards ---------------- -->
+  <div class="row g-4 mb-4">
 
-  <h4>Payments</h4>
-  <p>Total Collected: ₹{{ total_collected }}</p>
-  <p>Total Pending: ₹{{ total_pending }}</p>
-  <p>Payments Count: {{ payment_count }}</p>
+    <!-- Leads -->
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body d-flex flex-column justify-content-center text-center">
+          <h5 class="card-title text-primary">Leads</h5>
+          <p class="mb-1">Total Leads: <strong>{{ total_leads }}</strong></p>
+          <p class="mb-1">Converted Leads: <strong>{{ converted_leads }}</strong></p>
+          <p>Conversion Rate: <span class="badge bg-success">{{ conversion_rate }}%</span></p>
+        </div>
+      </div>
+    </div>
 
-  <h4>Academic Progress</h4>
-  <p>Average Attendance: {{ avg_attendance }}%</p>
-  <p>Average Feedback Rating: {{ avg_feedback }}/5</p>
+    <!-- Students -->
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body d-flex flex-column justify-content-center text-center">
+          <h5 class="card-title text-primary">Admissions</h5>
+          <p class="mb-1">Total Students: <strong>{{ total_students }}</strong></p>
+          <p>New Students This Month: <strong>{{ new_students }}</strong></p>
+        </div>
+      </div>
+    </div>
 
-  <h4>Telecaller Performance</h4>
-  <table class="table table-striped">
-    <tr><th>Telecaller</th><th>Leads Handled</th><th>Follow-ups</th></tr>
-    {% for t in telecaller_performance %}
-      <tr>
-        <td>{{ t.name }}</td>
-        <td>{{ t.leads_handled }}</td>
-        <td>{{ t.followups_done }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="3">No telecaller data</td></tr>
-    {% endfor %}
-  </table>
+    <!-- Payments -->
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body d-flex flex-column justify-content-center text-center">
+          <h5 class="card-title text-primary">Payments</h5>
+          <p class="mb-1">Total Collected: <strong>₹{{ total_collected }}</strong></p>
+          <p class="mb-1">Total Pending: <strong>₹{{ total_pending }}</strong></p>
+          <p>Payments Count: <strong>{{ payment_count }}</strong></p>
+        </div>
+      </div>
+    </div>
 
-  <h4>Trainer Performance</h4>
-  <table class="table table-striped">
-    <tr><th>Trainer</th><th>Batches</th><th>Students</th><th>Avg Feedback</th></tr>
-    {% for t in trainer_performance %}
-      <tr>
-        <td>{{ t.first_name }} {{ t.last_name }}</td>
-        <td>{{ t.total_batches }}</td>
-        <td>{{ t.total_students }}</td>
-        <td>{{ t.avg_feedback|default:"-" }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="4">No trainer data</td></tr>
-    {% endfor %}
-  </table>
+    <!-- Attendance & Feedback -->
+    <div class="col-md-3">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body d-flex flex-column justify-content-center text-center">
+          <h5 class="card-title text-primary">Academic Progress</h5>
+          <p>Average Attendance: <span class="badge bg-info">{{ avg_attendance }}%</span></p>
+          <p>Average Feedback: <span class="badge bg-warning">{{ avg_feedback }}/5</span></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ---------------- Telecaller Performance ---------------- -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title text-primary text-center">Telecaller Performance</h5>
+      <table class="table table-hover table-bordered mb-0 text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Telecaller</th>
+            <th>Leads Handled</th>
+            <th>Follow-ups Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in telecaller_performance %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ t.name }}</td>
+            <td>{{ t.leads_handled }}</td>
+            <td>{{ t.followups_done }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4">No telecaller data</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ---------------- Trainer Performance ---------------- -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title text-primary text-center">Trainer Performance & Feedback</h5>
+      <table class="table table-hover table-bordered mb-0 text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Trainer</th>
+            <th>Batches</th>
+            <th>Students</th>
+            <th>Average Feedback</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in trainer_performance %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ t.first_name }} {{ t.last_name }}</td>
+            <td>{{ t.total_batches }}</td>
+            <td>{{ t.total_students }}</td>
+            <td>
+              <span class="badge
+                {% if t.avg_feedback >= 4.5 %}bg-success
+                {% elif t.avg_feedback >= 3.5 %}bg-warning
+                {% else %}bg-danger
+                {% endif %}">
+                {{ t.avg_feedback|default:"-" }}/5
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5">No trainer data</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ---------------- Batch Details ---------------- -->
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title text-primary text-center">Batch Performance</h5>
+      <table class="table table-hover table-bordered mb-0 text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Batch</th>
+            <th>Course</th>
+            <th>Trainer</th>
+            <th>Students</th>
+            <th>Average Feedback</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for batch in batches %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ batch.name }}</td>
+            <td>{{ batch.course }}</td>
+            <td>{{ batch.trainer.first_name }} {{ batch.trainer.last_name }}</td>
+            <td>{{ batch.students.count }}</td>
+            <td>
+              <span class="badge
+                {% if batch.avg_feedback >= 4.5 %}bg-success
+                {% elif batch.avg_feedback >= 3.5 %}bg-warning
+                {% else %}bg-danger
+                {% endif %}">
+                {{ batch.avg_feedback|default:"-" }}/5
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6">No batches found</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 {% endblock %}

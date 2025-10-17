@@ -1,0 +1,55 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-sm p-4" style="max-width: 500px; width: 100%;">
+        <!-- Profile Image -->
+        <div class="text-center mb-3">
+            {% if student_user.profile_image %}
+                <img src="{{ student_user.profile_image.url }}" 
+                     class="rounded-circle" 
+                     style="width:120px; height:120px; object-fit:cover; border:3px solid #667eea;">
+            {% else %}
+                <img src="{% static 'images/default_profile.png' %}" 
+                     class="rounded-circle" 
+                     style="width:120px; height:120px; object-fit:cover; border:3px solid #667eea;">
+            {% endif %}
+        </div>
+
+        <!-- Name & Role -->
+        <h3 class="text-center mb-1">{{ student_user.first_name }} {{ student_user.last_name }}</h3>
+        <p class="text-center text-muted mb-4">Student</p>
+
+        <!-- Course, Batch & Trainer Details -->
+        <div>
+            <p><strong>Course:</strong> {{ student_user.course|default:"N/A" }}</p>
+            <p><strong>Batch:</strong> {{ student_user.batch.name|default:"Not Assigned" }}</p>
+
+            {% if student_user.batch %}
+                <p><strong>Schedule:</strong> {{ student_user.batch.schedule|default:"Not Assigned" }}</p>
+            {% endif %}
+
+            <p><strong>Trainer:</strong>
+                {% if student_user.trainer %}
+                    {{ student_user.trainer.first_name }} {{ student_user.trainer.last_name }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </p>
+
+            <p><strong>Email:</strong> {{ student_user.email|default:"N/A" }}</p>
+            <p><strong>Phone:</strong> {{ student_user.phone|default:"N/A" }}</p>
+        </div>
+
+        <!-- Update Profile Button -->
+        <div class="text-center mt-4">
+            <a href="{% url 'student_profile' %}" class="btn btn-primary px-4">
+                Update Profile
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

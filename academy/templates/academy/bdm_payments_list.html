@@ -4,27 +4,137 @@
 {% block title %}BDM - Payments{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Students Payments</h2>
+<div class="container mt-5">
 
-    <div class="row g-4">
-        {% for student in students %}
-            <div class="col-md-3">
-                <div class="card shadow-sm border-0 rounded-3 h-100">
-                    <div class="card-body text-center">
-                        <h5>{{ student.first_name }} {{ student.last_name }}</h5>
-                        <a href="{% url 'payments_list' %}?student_id={{ student.id }}" class="btn btn-success btn-sm mt-2 w-100">View Payments</a>
-                        <a href="{% url 'payment_add' student.id %}" class="btn btn-primary btn-sm mt-2 w-100">+ Add Payment</a>
-                    </div>
-                </div>
+    <!-- Centered Heading -->
+    <h2 class="text-center mb-4" style="color: #764ba2; font-weight: 700; letter-spacing: 0.5px;">
+        Students Payments
+    </h2>
+
+    <!-- Card Wrapper for Styling -->
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-4">
+
+            <!-- Payments Table -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center mb-0">
+                    <thead style="background: linear-gradient(90deg, #667eea, #764ba2); color: white;">
+                        <tr>
+                            <th style="width: 40%;">Student Name</th>
+                            <th style="width: 40%;">Batch</th>
+                            <th style="width: 30%;">View Payments</th>
+                            <th style="width: 30%;">Add Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                            <tr>
+                                <td class="fw-semibold">{{ student.first_name }} {{ student.last_name }}</td>
+                                <td>{{ student.batch.name }}</td>
+                                <td>
+                                    <a href="{% url 'payments_list' %}?student_id={{ student.id }}"
+                                       class="btn btn-outline-success btn-sm px-3 py-1 shadow-sm">
+                                       <i class="fas fa-eye me-1"></i> View Payments
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'payment_add' student.id %}"
+                                       class="btn btn-outline-primary btn-sm px-3 py-1 shadow-sm">
+                                       <i class="fas fa-plus me-1"></i> Add Payment
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No students found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-        {% empty %}
-            <div class="col-12">
-                <p class="text-muted text-center">No students found.</p>
-            </div>
-        {% endfor %}
+
+        </div>
     </div>
 
-    <a href="{% url 'bdm_dashboard' %}" class="btn btn-secondary mt-4">Back to Dashboard</a>
+    <!-- Back Button -->
+    <div class="text-center mt-4">
+        <a href="{% url 'bdm_dashboard' %}" class="btn btn-secondary btn-sm px-4 py-2 shadow-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Table Styling */
+    table.table {
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: #ffffff;
+        font-size: 0.9rem;
+    }
+
+    table.table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    table.table td {
+        vertical-align: middle;
+        padding: 8px;
+        color: #333;
+    }
+
+    /* Row hover effect */
+    table.table tbody tr:hover {
+        background-color: #f2f5ff;
+        transition: background 0.2s ease-in-out;
+    }
+
+    /* Buttons */
+    .btn-sm {
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .btn-outline-primary {
+        color: #667eea;
+        border-color: #667eea;
+    }
+
+    .btn-outline-primary:hover {
+        background-color: #667eea;
+        color: white;
+    }
+
+    .btn-outline-success {
+        color: #22c55e;
+        border-color: #22c55e;
+    }
+
+    .btn-outline-success:hover {
+        background-color: #22c55e;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a5a5a;
+        color: white;
+    }
+
+    /* Card */
+    .card {
+        border-radius: 15px;
+    }
+
+    /* Heading */
+    h2 {
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+</style>
 {% endblock %}

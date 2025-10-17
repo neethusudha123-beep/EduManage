@@ -1,0 +1,46 @@
+{% extends "academy/base.html" %}
+{% block title %}Create Assignment{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 700px;">  <!-- reduced width -->
+
+    <!-- Centered Header -->
+    <h3 class="text-center mb-4 fw-bold text-primary">📘 Create New Assignment</h3>
+
+    <div class="card shadow-sm p-4 border-0 rounded-3">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_batch" class="form-label small fw-semibold">Batch</label>
+                {{ form.batch }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_title" class="form-label small fw-semibold">Title</label>
+                {{ form.title }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_description" class="form-label small fw-semibold">Description</label>
+                {{ form.description }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_file" class="form-label small fw-semibold">Attach File (optional)</label>
+                {{ form.file }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_due_date" class="form-label small fw-semibold">Due Date</label>
+                {{ form.due_date }}
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary px-4 me-2">Create</button>
+                <a href="{% url 'trainer_assignments' %}" class="btn btn-outline-secondary px-4">Back</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

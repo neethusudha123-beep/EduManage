@@ -2,14 +2,18 @@
 {% load static %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Add Balance Payment</h2>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-sm p-4" style="max-width: 500px; width: 100%;">
+        <h2 class="text-center mb-4">Add Balance Payment</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-        <button type="submit" class="btn btn-primary">Submit Payment</button>
-        <a href="{% url 'student_payments' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+            <div class="d-flex justify-content-between mt-3">
+                <button type="submit" class="btn btn-primary">Submit Payment</button>
+                <a href="{% url 'student_payments' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

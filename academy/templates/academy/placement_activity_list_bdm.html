@@ -1,0 +1,72 @@
+{% extends "academy/base.html" %}
+{% block title %}Placement Activities{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <h2>Placement Activities{% if student %}: {{ student.user.get_full_name }}{% endif %}</h2>
+
+    <!-- Select Student -->
+    <div class="mb-3">
+        <label for="studentSelect" class="form-label">Select Student</label>
+        <select id="studentSelect" class="form-select">
+            <option value="">-- All Students --</option>
+            {% for s in students %}
+                <option value="{{ s.id }}" {% if student and student.id == s.id %}selected{% endif %}>
+                    {{ s.user.get_full_name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Add Activity Button -->
+    {% if show_add_button %}
+    <div class="mb-3">
+        <a href="{% url 'placement_activity_add' student.id %}" class="btn btn-success">
+            <i class="fa-solid fa-plus"></i> Add Activity
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Activity Table -->
+    {% if activities %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Drive Date</th>
+                <th>Company</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for activity in activities %}
+            <tr>
+                <td>{{ activity.student.user.get_full_name }}</td>
+                <td>{{ activity.drive_date|date:"d M Y" }}</td>
+                <td>{{ activity.company }}</td>
+                <td>{{ activity.role }}</td>
+                <td>{{ activity.status }}</td>
+                <td>{{ activity.notes|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No placement activities found.</p>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById("studentSelect").addEventListener("change", function() {
+    const studentId = this.value;
+    if(studentId) {
+        window.location.href = `/placement/${studentId}/`;
+    } else {
+        window.location.href = `/placement/all/`;
+    }
+});
+</script>
+{% endblock %}

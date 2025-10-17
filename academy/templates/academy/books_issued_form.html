@@ -3,18 +3,20 @@
 {% block title %}Issue Book{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="card">
-        <div class="card-header bg-warning text-white">
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-sm border-0" style="max-width: 600px; width: 100%; border-radius: 12px;">
+        <div class="card-header text-white fw-semibold text-center"
+             style="background: linear-gradient(135deg, #ffc107, #ffb300); border-top-left-radius: 12px; border-top-right-radius: 12px; font-size: 1.1rem;">
             {% if book %}✏️ Edit Book{% else %}📚 Issue New Book{% endif %}
         </div>
-        <div class="card-body">
+
+        <div class="card-body p-4" style="background-color: #fcfcfc;">
             <form method="post">
                 {% csrf_token %}
 
                 <div class="mb-3">
-                    <label for="id_student" class="form-label">Student</label>
-                    <select name="student" id="id_student" class="form-select">
+                    <label for="id_student" class="form-label fw-semibold text-secondary small">Student</label>
+                    <select name="student" id="id_student" class="form-select rounded-3 shadow-sm" style="font-size: 0.9rem;">
                         {% for s in form.student.field.queryset %}
                             <option value="{{ s.id }}" {% if form.student.value == s.id %}selected{% endif %}>
                                 {{ s.user.get_full_name }}
@@ -24,24 +26,77 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="id_title" class="form-label">Book Title</label>
-                    <input type="text" name="title" id="id_title" class="form-control" value="{{ form.title.value|default:'' }}">
+                    <label for="id_title" class="form-label fw-semibold text-secondary small">Book Title</label>
+                    <input type="text" name="title" id="id_title" class="form-control rounded-3 shadow-sm"
+                           value="{{ form.title.value|default:'' }}" style="font-size: 0.9rem;">
                 </div>
 
                 <div class="mb-3">
-                    <label for="id_issue_date" class="form-label">Issue Date</label>
-                    <input type="date" name="issue_date" id="id_issue_date" class="form-control" value="{{ form.issue_date.value|default:'' }}">
+                    <label for="id_issue_date" class="form-label fw-semibold text-secondary small">Issue Date</label>
+                    <input type="date" name="issue_date" id="id_issue_date" class="form-control rounded-3 shadow-sm"
+                           value="{{ form.issue_date.value|default:'' }}" style="font-size: 0.9rem;">
                 </div>
 
                 <div class="mb-3">
-                    <label for="id_return_date" class="form-label">Return Date</label>
-                    <input type="date" name="return_date" id="id_return_date" class="form-control" value="{{ form.return_date.value|default:'' }}">
+                    <label for="id_return_date" class="form-label fw-semibold text-secondary small">Return Date</label>
+                    <input type="date" name="return_date" id="id_return_date" class="form-control rounded-3 shadow-sm"
+                           value="{{ form.return_date.value|default:'' }}" style="font-size: 0.9rem;">
                 </div>
 
-                <button type="submit" class="btn btn-success">✅ Save</button>
-                <a href="{% url 'books_issued_list' %}" class="btn btn-secondary">Cancel</a>
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-success px-4 rounded-3 fw-semibold"
+                            style="background: linear-gradient(135deg, #28a745, #20c997); border: none;">
+                        ✅ Save
+                    </button>
+                    <a href="{% url 'books_issued_list' %}" class="btn btn-outline-secondary px-4 rounded-3 fw-semibold">
+                        Cancel
+                    </a>
+                </div>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Inline style so it always applies -->
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f7f9fb;
+    }
+
+    .form-control, .form-select {
+        padding: 6px 10px;
+        border: 1px solid #d6d8db;
+        background-color: #fafafa;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        background-color: #fff;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #e9ecef;
+    }
+
+    @media (max-width: 576px) {
+        .card {
+            margin: 0 10px;
+        }
+        .btn {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .d-flex {
+            flex-direction: column;
+        }
+    }
+</style>
 {% endblock %}

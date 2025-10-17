@@ -1,0 +1,83 @@
+{% extends "academy/base.html" %}
+{% load static %}
+{% block title %}My Progress - {{ batch.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="text-center mb-5 text-primary fw-bold">📊 My Progress - {{ batch.name }}</h2>
+
+    <!-- ================= Student Info Card ================= -->
+    <div class="card shadow-lg mx-auto mb-4" style="max-width: 650px;">
+        <div class="card-body d-flex align-items-center gap-3">
+            {% if student.profile_image %}
+                <img src="{{ student.profile_image.url }}" class="rounded-circle border shadow-sm" style="width:80px; height:80px; object-fit:cover;">
+            {% else %}
+                <img src="{% static 'images/default_profile.png' %}" class="rounded-circle border shadow-sm" style="width:80px; height:80px; object-fit:cover;">
+            {% endif %}
+            <div>
+                <h4 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h4>
+                <p class="text-muted mb-0">Batch: {{ batch.name }}</p>
+                <p class="text-muted mb-0">Trainer: {% if student.trainer %}{{ student.trainer.first_name }} {{ student.trainer.last_name }}{% else %}N/A{% endif %}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Progress Cards ================= -->
+    <div class="row g-4">
+
+        <!-- Attendance -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Attendance</h6>
+                    <h3 class="{% if attendance_percent < 75 %}text-danger{% elif attendance_percent < 90 %}text-warning{% else %}text-success{% endif %}">
+                        {{ attendance_percent }}%
+                    </h3>
+                    <div class="progress mt-2" style="height: 12px;">
+                        <div class="progress-bar {% if attendance_percent < 75 %}bg-danger{% elif attendance_percent < 90 %}bg-warning{% else %}bg-success{% endif %}"
+                             style="width: {{ attendance_percent }}%;"></div>
+                    </div>
+                    <p class="text-muted mt-1">{{ attended_sessions }} / {{ total_sessions }} sessions attended</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Progress -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Lesson Progress</h6>
+                    <h3 class="{% if lesson_progress_percent < 50 %}text-danger{% elif lesson_progress_percent < 80 %}text-warning{% else %}text-success{% endif %}">
+                        {{ lesson_progress_percent }}%
+                    </h3>
+                    <div class="progress mt-2" style="height: 12px;">
+                        <div class="progress-bar {% if lesson_progress_percent < 50 %}bg-danger{% elif lesson_progress_percent < 80 %}bg-warning{% else %}bg-success{% endif %}"
+                             style="width: {{ lesson_progress_percent }}%;"></div>
+                    </div>
+                    <p class="text-muted mt-1">{{ lesson_plan.sessions_covered }} / {{ lesson_plan.total_sessions }} lessons covered</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overall Progress -->
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center p-3">
+                <div class="card-body">
+                    <h6 class="text-muted">Overall Progress</h6>
+                    <h3 class="{% if overall_progress < 50 %}text-danger{% elif overall_progress < 80 %}text-warning{% else %}text-success{% endif %}">
+                        {{ overall_progress }}%
+                    </h3>
+                    <div class="progress mt-2" style="height: 12px;">
+                        <div class="progress-bar {% if overall_progress < 50 %}bg-danger{% elif overall_progress < 80 %}bg-warning{% else %}bg-success{% endif %}"
+                             style="width: {{ overall_progress }}%;"></div>
+                    </div>
+                    <p class="text-muted mt-1">Average of attendance & lessons</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

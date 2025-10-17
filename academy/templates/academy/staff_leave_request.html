@@ -5,53 +5,80 @@
 <div class="container mt-4">
 
     <!-- Page Header -->
-    <h2>Apply for Leave</h2>
+    <h2 class="text-center mb-4">Apply for Leave</h2>
 
-    <!-- Leave Request Form -->
-    <form method="post" class="mb-4">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Submit</button>
-    </form>
+    <!-- Leave Request Form (small width) -->
+    <div style="max-width: 500px; margin:auto;">
+        <form method="post" class="mb-4 p-3 shadow-sm rounded" style="background: #fdfdff;">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary w-100">Submit</button>
+        </form>
+    </div>
 
     <hr>
 
-    <!-- Past Leave Requests -->
-    <h3>My Past Requests</h3>
-    <table class="table table-bordered table-striped table-hover">
-        <thead>
-            <tr>
-                <th>Role</th>
-                <th>Reason</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for req in requests %}
-            <tr>
-                <td>{{ req.role }}</td>
-                <td>{{ req.reason }}</td>
-                <td>{{ req.from_date|date:"M d, Y" }}</td>
-                <td>{{ req.to_date|date:"M d, Y" }}</td>
-                <td>
-                    {% if req.status == "Approved" %}
-                        <span class="badge bg-success">Approved</span>
-                    {% elif req.status == "Rejected" %}
-                        <span class="badge bg-danger">Rejected</span>
-                    {% else %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" class="text-center">No leave requests submitted yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <!-- Past Leave Requests (full width) -->
+    <h3 class="mt-4 mb-3 text-center">My Past Requests</h3>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover text-center" style="font-size: 1rem;">
+            <thead style="background-color: #667eea; color: #fff; font-size: 1.05rem;">
+                <tr>
+                    <th>Role</th>
+                    <th>Reason</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody style="font-size: 1rem;">
+                {% for req in requests %}
+                <tr>
+                    <td>{{ req.role }}</td>
+                    <td>{{ req.reason }}</td>
+                    <td>{{ req.from_date|date:"M d, Y" }}</td>
+                    <td>{{ req.to_date|date:"M d, Y" }}</td>
+                    <td>
+                        {% if req.status == "Approved" %}
+                            <span class="badge bg-success">Approved</span>
+                        {% elif req.status == "Rejected" %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No leave requests submitted yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
 </div>
+
+{% block extra_css %}
+<style>
+    /* Keep form fields normal size */
+    form input, form select, form textarea {
+        font-size: 0.9rem;
+        padding: 6px 10px;
+    }
+
+    /* Make table bigger */
+    table.table th, table.table td {
+        padding: 12px 15px;
+    }
+
+    table.table th {
+        font-size: 1.1rem;
+    }
+
+    table.table td {
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}
 {% endblock %}

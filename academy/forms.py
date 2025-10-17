@@ -512,3 +512,118 @@ class SubstituteCompletionForm(forms.ModelForm):
             "attendance_recorded": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "remarks": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
         }
+
+from django import forms
+from .models import OnlineClass
+
+class OnlineClassForm(forms.ModelForm):
+    class Meta:
+        model = OnlineClass
+        fields = ['batch', 'title', 'meeting_link', 'date_time', 'description']
+
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control'}),
+            'batch': forms.Select(attrs={'class': 'form-select'}),
+            'meeting_link': forms.URLInput(attrs={'class': 'form-control'}),
+            'date_time': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+        }
+
+from django import forms
+from .models import Announcement
+
+class AnnouncementForm(forms.ModelForm):
+    class Meta:
+        model = Announcement
+        fields = ['title', 'message', 'batch', 'visible_to_students']
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter announcement title'
+            }),
+            'message': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Write your announcement here...'
+            }),
+            'batch': forms.Select(attrs={
+                'class': 'form-select',
+            }),
+            'visible_to_students': forms.CheckboxInput(attrs={
+                'class': 'form-check-input',
+            }),
+        }
+        labels = {
+            'visible_to_students': 'Visible to Students',
+        }
+##assignment###
+from django import forms
+from .models import Assignment, Submission
+
+
+# Reusable date input with calendar picker
+class DateInput(forms.DateInput):
+    input_type = 'date'
+
+
+# ========== Trainer Form ==========
+class AssignmentForm(forms.ModelForm):
+    class Meta:
+        model = Assignment
+        fields = ['batch', 'title', 'description', 'file', 'due_date']
+        widgets = {
+            'batch': forms.Select(attrs={
+                'class': 'form-select',
+            }),
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter assignment title',
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Write assignment instructions or details...',
+            }),
+            'file': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+            }),
+            'due_date': DateInput(attrs={
+                'class': 'form-control',
+            }),
+        }
+        labels = {
+            'batch': 'Select Batch',
+            'title': 'Assignment Title',
+            'description': 'Assignment Description',
+            'file': 'Attach File (optional)',
+            'due_date': 'Due Date',
+        }
+
+    # Optional clean method example (validation)
+    def clean_due_date(self):
+        due_date = self.cleaned_data.get('due_date')
+        if not due_date:
+            raise forms.ValidationError("Please select a due date.")
+        return due_date
+
+
+# ========== Student Submission Form ==========
+class SubmissionForm(forms.ModelForm):
+    class Meta:
+        model = Submission
+        fields = ['file']
+        widgets = {
+            'file': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+            }),
+        }
+        labels = {
+            'file': 'Upload Your Assignment File',
+        }
+
+    # Optional validation (prevent empty upload)
+    def clean_file(self):
+        file = self.cleaned_data.get('file')
+        if not file:
+            raise forms.ValidationError("Please upload your assignment file.")
+        return file

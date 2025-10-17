@@ -6,108 +6,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}ERP Dashboard{% endblock %}</title>
 
-  <!-- Scholar Theme CSS -->
+  <!-- Bootstrap CSS -->
   <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{% static 'css/templatemo-scholar.css' %}" rel="stylesheet">
   <link href="{% static 'css/fontawesome.css' %}" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
   <style>
     body { background-color: #f4f6f8; font-family: 'Poppins', sans-serif; }
-    .sidebar { width: 220px; background: linear-gradient(180deg, #667eea, #764ba2); color: #fff; padding-top: 20px; flex-shrink: 0; }
-    .sidebar a { color: #fff; padding: 12px 20px; display: block; text-decoration: none; border-radius: 8px; margin: 4px 10px; transition: all 0.3s ease; }
-    .sidebar a:hover, .sidebar a.active { background-color: rgba(255, 255, 255, 0.2); }
-    .content { flex: 1; padding: 30px 40px; }
-    .navbar-custom { background: linear-gradient(90deg, #667eea, #764ba2); color: #fff; }
-    footer { background: #667eea; color: white; }
-    .btn-gradient { background: linear-gradient(45deg, #667eea, #764ba2); border: none; color: #fff !important; padding: 8px 16px; border-radius: 8px; transition: 0.3s; }
+
+    /* Navbar */
+    .navbar-custom {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: #fff;
+    }
+    .navbar-custom .navbar-brand,
+    .navbar-custom .nav-link {
+      color: #fff !important;
+      font-weight: 600;
+    }
+    .navbar-custom .nav-link:hover { text-decoration: underline; }
+
+    /* Buttons */
+    .btn-gradient {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      border: none;
+      color: #fff !important;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
     .btn-gradient:hover { opacity: 0.9; }
+
+    /* Content */
+    .content { flex: 1; padding: 30px 40px; }
+
+    /* Footer (Rectangular, full width, BDM style) */
+    footer {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 40px;
+    }
+    footer p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    footer .social-icons a {
+      color: #fff;
+      margin: 0 6px;
+      transition: color 0.3s;
+    }
+    footer .social-icons a:hover {
+      color: #ffd700;
+    }
   </style>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-  <div class="d-flex flex-grow-1">
-    <!-- Sidebar -->
-    <div class="sidebar">
-      <h4 class="text-center mb-4">ERP Dashboard</h4>
 
-      {% with user_group=request.user.groups.first %}
-        {% if user_group %}
-          {% if user_group.name == "BDM" %}
-            <a href="{% url 'bdm_dashboard' %}" class="{% if request.resolver_match.url_name == 'bdm_dashboard' %}active{% endif %}">BDM Dashboard</a>
-            <a href="{% url 'leads_list' %}" class="{% if request.resolver_match.url_name == 'leads_list' %}active{% endif %}">Leads</a>
-            <a href="{% url 'students_list' %}" class="{% if request.resolver_match.url_name == 'students_list' %}active{% endif %}">Students</a>
-            <a href="{% url 'payments_list' %}" class="{% if request.resolver_match.url_name == 'payments_list' %}active{% endif %}">Payments</a>
-          {% elif user_group.name == "Trainer" %}
-            <a href="{% url 'trainer_dashboard' %}" class="{% if request.resolver_match.url_name == 'trainer_dashboard' %}active{% endif %}">Trainer Dashboard</a>
-            <a href="{% url 'trainer_students_list' %}" class="{% if request.resolver_match.url_name == 'trainer_students_list' %}active{% endif %}">Students</a>
-          {% elif user_group.name == "Student" %}
-    <a href="{% url 'student_dashboard' %}" class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">My Dashboard</a>
-    <a href="{% url 'student_exam_results' %}" class="{% if request.resolver_match.url_name == 'student_exam_results' %}active{% endif %}">My Exams</a>
-    <a href="{% url 'student_payments' %}" class="{% if request.resolver_match.url_name == 'student_payments' %}active{% endif %}">My Payments</a>
-    <a href="{% url 'student_leave_list' %}" class="{% if request.resolver_match.url_name == 'student_leave_list' %}active{% endif %}">My Leaves</a>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom mb-4 px-3">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">ERP Dashboard</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon" style="color:white;"></span>
+      </button>
 
-          {% endif %}
-        {% else %}
-          <p class="text-center text-muted mt-3">No role assigned</p>
-        {% endif %}
-      {% endwith %}
-    </div>
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+        <!-- Left Menu -->
+        <ul class="navbar-nav mb-2 mb-lg-0">
+          {% with user_group=request.user.groups.first %}
+            {% if user_group %}
+              {% if user_group.name == "BDM" %}
+                <li class="nav-item"><a href="{% url 'bdm_dashboard' %}" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="{% url 'leads_list' %}" class="nav-link">Leads</a></li>
+                <li class="nav-item"><a href="{% url 'students_list' %}" class="nav-link">Students</a></li>
+                <li class="nav-item"><a href="{% url 'payments_list' %}" class="nav-link">Payments</a></li>
+              {% elif user_group.name == "Trainer" %}
+                <li class="nav-item"><a href="{% url 'trainer_dashboard' %}" class="nav-link">Dashboard</a></li>
+                <li class="nav-item"><a href="{% url 'trainer_students_list' %}" class="nav-link">Students</a></li>
+              {% elif user_group.name == "Student" %}
+                <li class="nav-item"><a href="{% url 'student_dashboard' %}" class="nav-link">My Dashboard</a></li>
+                <li class="nav-item"><a href="{% url 'student_exam_results' %}" class="nav-link">My Exams</a></li>
+                <li class="nav-item"><a href="{% url 'student_payments' %}" class="nav-link">My Payments</a></li>
+                <li class="nav-item"><a href="{% url 'student_leave_list' %}" class="nav-link">My Leaves</a></li>
+              {% endif %}
+            {% endif %}
+          {% endwith %}
+        </ul>
 
-    <!-- Main Content -->
-    <div class="content d-flex flex-column">
-      <!-- Navbar -->
-      <nav class="navbar navbar-custom mb-4 px-3 d-flex justify-content-between align-items-center">
-        <span class="navbar-brand">Welcome, {{ request.user.get_full_name|default:request.user.username }}</span>
-
-
-        {% if request.user.is_authenticated %}
+        <!-- Right User Actions -->
         <div class="d-flex align-items-center gap-2">
-            <!-- Profile & Settings Icon -->
-            <a href="{% url 'profile' %}" class="btn btn-light btn-sm" title="Profile & Settings">
-                <i class="bi bi-person"></i>
-            </a>
-
-            <!-- Change Password Icon -->
-            <a href="{% url 'password_change' %}" class="btn btn-light btn-sm" title="Change Password">
-                <i class="bi bi-key"></i>
-            </a>
-
-            <!-- Logout Button -->
-            <a href="{% url 'logout' %}" class="btn btn-light btn-sm" title="Logout">
-                <i class="bi bi-box-arrow-right"></i>
-            </a>
-        </div>
-        {% else %}
+          {% if request.user.is_authenticated %}
+            <span class="me-2 fw-semibold text-white">{{ request.user.get_full_name|default:request.user.username }}</span>
+            <a href="{% url 'profile' %}" class="btn btn-light btn-sm" title="Profile"><i class="bi bi-person"></i></a>
+            <a href="{% url 'password_change' %}" class="btn btn-light btn-sm" title="Change Password"><i class="bi bi-key"></i></a>
+            <a href="{% url 'logout' %}" class="btn btn-light btn-sm" title="Logout"><i class="bi bi-box-arrow-right"></i></a>
+          {% else %}
             <a href="{% url 'user_login' %}" class="btn btn-light btn-sm">Login</a>
-        {% endif %}
-      </nav>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
 
-        <!-- Messages / Alerts -->
-{% if messages %}
-  <div class="container mb-3">
-    {% for message in messages %}
-      <div class="alert
+  <!-- Messages / Alerts -->
+  {% if messages %}
+    <div class="container mb-3">
+      {% for message in messages %}
+        <div class="alert
           {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %}
           alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}
-
-
-      <!-- Dynamic Page Content -->
-      <main class="flex-grow-1">
-        {% block content %}{% endblock %}
-      </main>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
     </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <div class="content flex-grow-1">
+    {% block content %}{% endblock %}
   </div>
 
-  <!-- Sticky Footer -->
-  <footer class="text-center py-2 border-top">
-    <small class="text-muted">© 2025 ERP Learning Project. All rights reserved.</small>
+  <!-- Footer -->
+  <footer>
+    <p>© {{ now|date:"Y" }} ERP Learning Project. All rights reserved.</p>
+    <div class="social-icons mt-2">
+      <a href="#"><i class="fab fa-facebook-f"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
   </footer>
 
   <!-- Scripts -->

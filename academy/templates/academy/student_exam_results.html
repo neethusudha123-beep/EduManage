@@ -1,30 +1,97 @@
 {% extends "academy/base.html" %}
 {% block title %}Exam Results{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h3>Exam Results</h3>
-    <table class="table table-bordered">
-        <thead class="table-dark">
-            <tr>
-                <th>Exam</th>
-                <th>Marks</th>
-                <th>Grade</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for result in results %}
-            <tr>
-                <td>{{ result.exam.exam_type }}</td>
-                <td>{{ result.marks_obtained }}</td>
-                <td>{{ result.grade }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="text-center">No exam results found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">Back</a>
+<div class="container mt-5">
+
+    <!-- Heading -->
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">📊 Exam Results</h2>
+        <p class="text-muted">Overview of your performance in all exams</p>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-start" style="width: 200px;">Exam</th>
+                            <th style="width: 120px;">Marks</th>
+                            <th style="width: 120px;">Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td class="text-start">{{ result.exam.batch.name }} - {{ result.exam.exam_type }}</td>
+                            <td>{{ result.marks_obtained }}</td>
+                            <td>
+                                {% if result.grade == "A" %}
+                                    <span class="badge bg-success">{{ result.grade }}</span>
+                                {% elif result.grade == "B" %}
+                                    <span class="badge bg-primary">{{ result.grade }}</span>
+                                {% elif result.grade == "C" %}
+                                    <span class="badge bg-warning text-dark">{{ result.grade }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ result.grade }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">No exam results found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-4 d-flex justify-content-between">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-secondary shadow-sm">⬅️ Back</a>
+                <a href="{% url 'student_scheduled_exams' %}" class="btn btn-primary shadow-sm">📌 View Scheduled Exams</a>
+            </div>
+
+        </div>
+    </div>
 </div>
+
+<style>
+    .card {
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.08);
+    }
+
+    th, td {
+        vertical-align: middle;
+        padding: 0.75rem 1rem;
+    }
+
+    td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.45em 0.75em;
+    }
+</style>
 {% endblock %}

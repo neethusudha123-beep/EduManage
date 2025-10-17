@@ -2,38 +2,122 @@
 
 {% block content %}
 <div class="container mt-5">
-    <h2 class="mb-4">Add Payment for {{ student.first_name }} {{ student.last_name }}</h2>
+    <!-- Form Card -->
+    <div class="card shadow-lg p-4" style="border-radius: 20px; max-width: 600px; margin: auto; background: #fdfdff; border: 1px solid #e0e0e0;">
 
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-
-        <div class="mb-3">
-            <label for="id_payment_type" class="form-label">Payment Type</label>
-            {{ form.payment_type }}
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h2 style="color: #764ba2; font-weight: 700; letter-spacing: 0.5px;">
+                Add Payment for {{ student.first_name }} {{ student.last_name }}
+            </h2>
+            <hr style="border-top: 3px solid #667eea; width: 60px; margin: 10px auto; border-radius: 2px;">
         </div>
 
-        <div class="mb-3">
-            <label for="id_amount_paid" class="form-label">Amount Paid</label>
-            {{ form.amount_paid }}
-        </div>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
 
-        <div class="mb-3">
-            <label for="id_balance_amount" class="form-label">Balance Amount</label>
-            {{ form.balance_amount }}
-        </div>
+            <!-- Payment Type -->
+            <div class="mb-3">
+                <label for="id_payment_type" class="form-label fw-semibold">Payment Type</label>
+                <div class="input-group shadow-sm rounded">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-money-bill-wave"></i></span>
+                    {{ form.payment_type }}
+                </div>
+            </div>
 
-        <div class="mb-3">
-            <label for="id_document" class="form-label">Document</label>
-            {{ form.document }}
-        </div>
+            <!-- Amount Paid -->
+            <div class="mb-3">
+                <label for="id_amount_paid" class="form-label fw-semibold">Amount Paid</label>
+                <div class="input-group shadow-sm rounded">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-coins"></i></span>
+                    {{ form.amount_paid }}
+                </div>
+            </div>
 
-        <div class="mb-3">
-            <label for="id_due_date" class="form-label">Due Date</label>
-            {{ form.due_date }}
-        </div>
+            <!-- Balance Amount -->
+            <div class="mb-3">
+                <label for="id_balance_amount" class="form-label fw-semibold">Balance Amount</label>
+                <div class="input-group shadow-sm rounded">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-wallet"></i></span>
+                    {{ form.balance_amount }}
+                </div>
+            </div>
 
-        <button type="submit" class="btn btn-primary">Save Payment</button>
-        <a href="{% url 'students_list' %}" class="btn btn-secondary ms-2">Cancel</a>
-    </form>
+            <!-- Document -->
+            <div class="mb-3">
+                <label for="id_document" class="form-label fw-semibold">Document</label>
+                <div class="input-group shadow-sm rounded">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-file-invoice"></i></span>
+                    {{ form.document }}
+                </div>
+            </div>
+
+            <!-- Due Date -->
+            <div class="mb-3">
+                <label for="id_due_date" class="form-label fw-semibold">Due Date</label>
+                <div class="input-group shadow-sm rounded">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-calendar-alt"></i></span>
+                    {{ form.due_date }}
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-4 d-flex justify-content-between flex-wrap gap-2">
+                <button type="submit" class="btn w-100 text-white py-2"
+                        style="background: linear-gradient(45deg, #667eea, #764ba2); font-weight: 600; border-radius: 10px; box-shadow: 0 4px 12px rgba(102,126,234,0.4);">
+                    <i class="fas fa-save me-2"></i> Save Payment
+                </button>
+                <a href="{% url 'students_list' %}" class="btn btn-secondary w-100 py-2"
+                   style="border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                   Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Input Focus Effect */
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 10px rgba(102,126,234,0.25);
+    }
+
+    /* Input Group Icons */
+    .input-group-text {
+        background: #f9f9f9;
+        border: 1px solid #e0e0e0;
+        border-right: 0;
+        color: #555;
+    }
+
+    .input-group .form-control {
+        border-left: 0;
+        border-radius: 0 6px 6px 0;
+    }
+
+    /* Shadow for input groups */
+    .input-group.shadow-sm {
+        box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    }
+
+    /* Card Hover Effect */
+    .card:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s ease;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 576px) {
+        .card {
+            padding: 25px 15px;
+        }
+        .input-group-text i {
+            font-size: 0.9rem;
+        }
+    }
+</style>
 {% endblock %}

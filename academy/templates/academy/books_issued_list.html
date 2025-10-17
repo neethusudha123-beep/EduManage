@@ -1,46 +1,111 @@
 {% extends "academy/base.html" %}
 {% block title %}Books Issued{% endblock %}
+
 {% block content %}
 <div class="container mt-4">
-    <h2>📚 Books Issued</h2>
-    <a href="{% url 'books_issued_add' %}" class="btn btn-success mb-3">+ Issue New Book</a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">📚 Books Issued</h2>
+        <a href="{% url 'books_issued_add' %}" class="btn btn-success px-3 rounded-3 fw-semibold">+ Issue New Book</a>
+    </div>
 
     {% if books %}
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th>Student</th>
-                    <th>Title</th>
-                    <th>Issue Date</th>
-                    <th>Return Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for book in books %}
+        <div class="table-responsive">
+            <table class="table shadow-sm align-middle" style="border-radius: 12px; overflow: hidden;">
+                <thead style="background: linear-gradient(135deg, #007bff, #00b4ff); color: white;">
                     <tr>
-                        <td>{{ book.student.user.get_full_name }}</td>
-                        <td>{{ book.title }}</td>
-                        <td>{{ book.issue_date|date:"M d, Y" }}</td>
-                        <td>
-                            {% if book.return_date %}
-                                {{ book.return_date|date:"M d, Y" }}
-                            {% else %}
-                                <span class="text-danger">Not Returned</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="{% url 'books_issued_edit' book.id %}" class="btn btn-sm btn-warning">Edit</a>
-                            <a href="{% url 'books_issued_delete' book.id %}" 
-                               class="btn btn-sm btn-danger"
-                               onclick="return confirm('Are you sure?');">Delete</a>
-                        </td>
+                        <th class="text-center">Student</th>
+                        <th class="text-center">Title</th>
+                        <th class="text-center">Issue Date</th>
+                        <th class="text-center">Return Date</th>
+                        <th class="text-center">Actions</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody style="background-color: #fcfcfc;">
+                    {% for book in books %}
+                        <tr class="align-middle" style="transition: transform 0.2s, box-shadow 0.2s;">
+                            <td class="text-center">{{ book.student.user.get_full_name }}</td>
+                            <td class="text-center">{{ book.title }}</td>
+                            <td class="text-center">{{ book.issue_date|date:"M d, Y" }}</td>
+                            <td class="text-center">
+                                {% if book.return_date %}
+                                    {{ book.return_date|date:"M d, Y" }}
+                                {% else %}
+                                    <span class="text-danger">Not Returned</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'books_issued_edit' book.id %}" class="btn btn-sm btn-warning me-1">Edit</a>
+                                <a href="{% url 'books_issued_delete' book.id %}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Are you sure?');">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <p>No books issued yet.</p>
+        <p class="text-center text-muted mt-4">No books issued yet.</p>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: #f4f6f9;
+    }
+
+    h2 {
+        color: #007bff;
+    }
+
+    table.table {
+        border-collapse: separate;
+        border-spacing: 0 0.5rem;
+        background: #fff;
+    }
+
+    table.table thead th {
+        border: none;
+        padding: 12px 15px;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        border-radius: 12px 12px 0 0;
+    }
+
+    table.table tbody tr {
+        background: #ffffff;
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    table.table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    table.table tbody td {
+        vertical-align: middle;
+        padding: 10px 12px;
+    }
+
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.6rem;
+        border-radius: 6px;
+    }
+
+    @media (max-width: 576px) {
+        table.table thead th, table.table tbody td {
+            font-size: 0.8rem;
+            padding: 6px 8px;
+        }
+        .btn-sm {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+    }
+</style>
 {% endblock %}

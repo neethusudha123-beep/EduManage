@@ -2,66 +2,217 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2 class="mb-4">{{ student|default_if_none:"Add New Student" }}</h2>
+  <div class="row justify-content-center">
+    <div class="col-md-7">
 
-    <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
-        {% csrf_token %}
+      <div class="card shadow-lg border-0 p-4"
+           style="border-radius: 15px; background: linear-gradient(135deg, #e8f0ff, #ffffff);">
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="id_first_name" class="form-label">First Name</label>
+        <!-- Header -->
+        <div class="text-center mb-4">
+          {% if student.id %}
+            <h3 class="fw-bold mb-0" style="color: #004aad;">
+              <i class="bi bi-pencil-square me-2" style="color: #004aad;"></i>
+              Edit Student
+            </h3>
+          {% else %}
+            <h3 class="fw-bold mb-0" style="color: #004aad;">
+              <i class="bi bi-person-plus-fill me-2" style="color: #004aad;"></i>
+              Student Registration
+            </h3>
+          {% endif %}
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3">
+
+            <!-- First Name -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">First Name</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person-fill text-primary"></i></span>
                 {{ form.first_name }}
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-                <label for="id_last_name" class="form-label">Last Name</label>
+
+            <!-- Last Name -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Last Name</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person-fill text-primary"></i></span>
                 {{ form.last_name }}
+              </div>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="id_email" class="form-label">Email</label>
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-envelope-fill text-primary"></i></span>
                 {{ form.email }}
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-                <label for="id_phone" class="form-label">Phone</label>
+
+            <!-- Phone -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Phone</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-telephone-fill text-primary"></i></span>
                 {{ form.phone }}
+              </div>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="id_dob" class="form-label">Date of Birth</label>
+            <!-- DOB -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Date of Birth</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-calendar-fill text-primary"></i></span>
                 {{ form.dob }}
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-                <label for="id_gender" class="form-label">Gender</label>
+
+            <!-- Gender -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Gender</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-gender-ambiguous text-primary"></i></span>
                 {{ form.gender }}
+              </div>
             </div>
-        </div>
 
-        <div class="mb-3">
-            <label for="id_course" class="form-label">Course</label>
-            {{ form.course }}
-        </div>
+            <!-- Course -->
+            <div class="col-md-12">
+              <label class="form-label fw-semibold text-primary">Course</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-book-fill text-primary"></i></span>
+                {{ form.course }}
+              </div>
+            </div>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label for="id_trainer" class="form-label">Trainer</label>
+            <!-- Trainer -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Trainer</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person-badge-fill text-primary"></i></span>
                 {{ form.trainer }}
+              </div>
             </div>
-            <div class="col-md-6 mb-3">
-                <label for="id_batch" class="form-label">Batch</label>
+
+            <!-- Batch -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-primary">Batch</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-people-fill text-primary"></i></span>
                 {{ form.batch }}
+              </div>
             </div>
-        </div>
 
-        <div class="mb-3">
-            <label for="id_profile_image" class="form-label">Profile Image</label>
-            {{ form.profile_image }}
-        </div>
+            <!-- Profile Image -->
+            <div class="col-md-12">
+              <label class="form-label fw-semibold text-primary">Profile Image</label>
 
-        <button type="submit" class="btn btn-primary">Save Student</button>
-    </form>
+              {% if student.profile_image %}
+                <div class="mb-3 text-center">
+                  <img id="currentImage" src="{{ student.profile_image.url }}" alt="Profile Image"
+                       class="rounded-circle shadow-sm"
+                       style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #667eea;">
+                  <p class="small text-muted mt-1">Current Image</p>
+                </div>
+              {% endif %}
+
+              <div class="p-2 border rounded bg-light">
+                {{ form.profile_image }}
+              </div>
+
+              <div class="text-center mt-2">
+                <img id="previewImage" src="#" alt="New Image Preview" class="d-none rounded-circle shadow-sm"
+                     style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #667eea;">
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Submit Button -->
+          <div class="mt-4">
+            <button type="submit" class="btn w-100 text-white py-2 fw-semibold shadow-sm"
+                    style="background: linear-gradient(45deg, #667eea, #764ba2); border: none; border-radius: 8px;">
+              {% if student.id %}
+                <i class="bi bi-check-circle-fill me-2"></i> Update Student
+              {% else %}
+                <i class="bi bi-save me-2"></i> Save Student
+              {% endif %}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
+
+<!-- Scholar Form Styles -->
+<style>
+  .form-control {
+    border-radius: 8px !important;
+    border: 1px solid #b8c8ff !important;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+  }
+
+  .form-control:focus {
+    border-color: #004aad !important;
+    box-shadow: 0 0 8px rgba(0, 74, 173, 0.3) !important;
+  }
+
+  .input-group-text {
+    border: 1px solid #b8c8ff !important;
+  }
+
+  input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    background: transparent;
+  }
+
+  input[type="file"]::file-selector-button {
+    background-color: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  input[type="file"]::file-selector-button:hover {
+    background-color: #4a5cd1;
+  }
+</style>
+
+<!-- Live Image Preview -->
+<script>
+  const fileInput = document.querySelector('input[type="file"]');
+  const previewImage = document.getElementById('previewImage');
+  const currentImage = document.getElementById('currentImage');
+
+  if (fileInput) {
+    fileInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          previewImage.src = e.target.result;
+          previewImage.classList.remove('d-none');
+          if (currentImage) currentImage.style.opacity = '0.5';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        previewImage.classList.add('d-none');
+        if (currentImage) currentImage.style.opacity = '1';
+      }
+    });
+  }
+</script>
 {% endblock %}

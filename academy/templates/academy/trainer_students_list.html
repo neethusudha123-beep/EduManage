@@ -1,42 +1,109 @@
 {% extends "academy/base.html" %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>My Students</h2>
+<div class="container mt-5">
 
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th>Profile</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Course</th>
-                <th>Batch</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for student in students %}
-            <tr>
-                <td>
-                    {% if student.profile_image %}
-                        <img src="{{ student.profile_image.url }}" alt="Profile" width="50" height="50" class="rounded-circle">
-                    {% else %}
-                        <span class="text-muted">No Image</span>
-                    {% endif %}
-                </td>
-                <td>{{ student.first_name }} {{ student.last_name }}</td>
-                <td>{{ student.email }}</td>
-                <td>{{ student.phone }}</td>
-                <td>{{ student.course|default:"N/A" }}</td>
-                <td>{{ student.batch.name|default:"Not Assigned" }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="6" class="text-center">No students assigned to you.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <!-- Page Heading -->
+    <h2 class="text-center mb-4 fw-bold" style="color: #004aad;">My Students</h2>
+
+    <!-- Card Wrapper -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-3">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+                    <thead style="background: linear-gradient(90deg, #667eea, #004aad); color: #fff;">
+                        <tr>
+                            <th>Profile</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Course</th>
+                            <th>Batch</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                {% if student.profile_image %}
+                                    <img src="{{ student.profile_image.url }}" alt="Profile"
+                                         width="50" height="50"
+                                         class="rounded-circle border border-2 border-light shadow-sm">
+                                {% else %}
+                                    <span class="text-muted fst-italic">No Image</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-medium">{{ student.first_name }} {{ student.last_name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.phone }}</td>
+                            <td>{{ student.course|default:"N/A" }}</td>
+                            <td>{{ student.batch.name|default:"Not Assigned" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No students assigned to you.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
 </div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* General Styling */
+    h2 {
+        font-weight: 700;
+    }
+
+    .card {
+        border-radius: 15px;
+        background-color: #fff;
+    }
+
+    /* Table Styling */
+    .table {
+        font-size: 0.9rem;
+    }
+
+    .table th {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        padding: 10px 8px;
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 8px;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #eef3ff;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    /* Profile image styling */
+    .table img {
+        border-radius: 50%;
+        border: 2px solid #667eea;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 768px) {
+        h2 {
+            font-size: 1.5rem;
+        }
+        .table th, .table td {
+            font-size: 0.8rem;
+        }
+    }
+</style>
 {% endblock %}

@@ -1,19 +1,48 @@
 {% extends "academy/base.html" %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Assign Lead: {{ lead.name }}</h2>
-    <form method="post">
-        {% csrf_token %}
-        <div class="mb-3">
-            <label for="telecaller">Select Telecaller</label>
-            <select name="telecaller" id="telecaller" class="form-select">
-                {% for t in telecallers %}
-                    <option value="{{ t.id }}">{{ t.name }} ({{ t.email }})</option>
-                {% endfor %}
-            </select>
+<div class="container mt-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Assign Lead: {{ lead.name }}</h2>
+        <a href="{% url 'leads_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Leads
+        </a>
+    </div>
+
+    <!-- Card Wrapper -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label for="telecaller" class="form-label fw-semibold">Select Telecaller</label>
+                    <select name="telecaller" id="telecaller" class="form-select form-select-lg">
+                        <option value="" disabled selected>Select a telecaller</option>
+                        {% for t in telecallers %}
+                            <option value="{{ t.id }}">{{ t.name }} ({{ t.email }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-gradient px-4 py-2 fw-semibold">
+                    <i class="fa-solid fa-paper-plane me-2"></i> Assign Lead
+                </button>
+            </form>
         </div>
-        <button type="submit" class="btn btn-primary">Assign</button>
-    </form>
+    </div>
 </div>
+
+<!-- Optional: Add subtle animation -->
+<style>
+    .card {
+        border-radius: 12px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+</style>
 {% endblock %}

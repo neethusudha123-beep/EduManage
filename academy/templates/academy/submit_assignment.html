@@ -1,0 +1,31 @@
+{% extends "academy/base.html" %}
+{% block title %}Submit Assignment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">📝 Submit Assignment</h3>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h5>{{ assignment.title }}</h5>
+        <p><strong>Due Date:</strong> {{ assignment.due_date }}</p>
+        <p>{{ assignment.description }}</p>
+
+        {% if assignment.file %}
+        <p><a href="{{ assignment.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">Download File</a></p>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm p-4">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="id_file" class="form-label">Upload Your File</label>
+                {{ form.file }}
+            </div>
+
+            <button type="submit" class="btn btn-success">Submit Assignment</button>
+            <a href="{% url 'student_assignments' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

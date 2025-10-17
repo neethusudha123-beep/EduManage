@@ -1,0 +1,122 @@
+{% extends "academy/base.html" %}
+{% load static %}
+
+{% block title %}Placement Overview{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-center align-items-center mb-4">
+    <h3 class="fw-bold text-primary text-center"><i class="fa-solid fa-briefcase me-2"></i>Placement Overview</h3>
+  </div>
+<!--  <div class="text-center mb-4">-->
+<!--    <a href="{% url 'bdm_dashboard' %}" class="btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center mx-auto">-->
+<!--      <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard-->
+<!--    </a>-->
+<!--  </div>-->
+
+  <!-- Top Stats Cards -->
+  <div class="row g-3 mb-4 justify-content-center">
+    <div class="col-md-3">
+      <div class="card text-white shadow" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-bullseye fa-2x mb-2"></i>
+          <h6>Total Activities</h6>
+          <h3>{{ placement_activities|length }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white shadow" style="background: linear-gradient(135deg, #ff7e5f, #feb47b);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-user-graduate fa-2x mb-2"></i>
+          <h6>Total Students</h6>
+          <h3>{{ students|length }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white shadow" style="background: linear-gradient(135deg, #43cea2, #185a9d);">
+        <div class="card-body text-center">
+          <i class="fa-solid fa-building fa-2x mb-2"></i>
+          <h6>Total Companies</h6>
+          <h3>{{ companies|length }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Placement Activities Table -->
+  <div class="card shadow">
+    <div class="card-header bg-gradient text-white fw-semibold d-flex justify-content-between align-items-center">
+      <span><i class="fa-solid fa-briefcase me-2"></i>Placement Activities</span>
+      <span class="badge bg-light text-dark">{{ placement_activities|length }} Activities</span>
+    </div>
+    <div class="card-body" style="background-color: #f4f6f8;">
+      {% if placement_activities %}
+        <div class="row g-3">
+          {% for activity in placement_activities %}
+          <div class="col-md-6">
+            <div class="p-3 rounded shadow-sm" style="background: linear-gradient(135deg, #ffffff, #e6e6e6);">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <h6 class="fw-bold">{{ activity.student.user.get_full_name }}</h6>
+                  <p class="mb-1 text-muted">{{ activity.company }} — {{ activity.role }}</p>
+                  <span class="badge
+                    {% if activity.status == 'Applied' %}bg-secondary
+                    {% elif activity.status == 'Interview' %}bg-primary
+                    {% elif activity.status == 'Selected' %}bg-success
+                    {% elif activity.status == 'Offered' %}bg-warning text-dark
+                    {% elif activity.status == 'Rejected' %}bg-danger
+                    {% elif activity.status == 'Joined' %}bg-success
+                    {% else %}bg-secondary{% endif %}">
+                    {{ activity.status }}
+                  </span>
+                </div>
+                <div class="text-end">
+                  <small class="text-muted d-block">{{ activity.drive_date|date:"M d, Y" }}</small>
+                  <a href="{% url 'placement_activity_list' activity.student.id %}" class="btn btn-sm btn-outline-primary mt-1">View</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted text-center">No placement activities yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Add Placement Activity -->
+    <div class="card-footer bg-light d-flex flex-wrap gap-2 align-items-center justify-content-center">
+      <select id="studentSelect" class="form-select w-auto">
+        <option value="">Select Student</option>
+        {% for s in students %}
+          <option value="{{ s.id }}">{{ s.user.get_full_name }}</option>
+        {% endfor %}
+      </select>
+      <button id="addBtn" class="btn btn-warning fw-semibold d-flex align-items-center">
+        <i class="fa-solid fa-plus me-2"></i> Add Activity
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('addBtn').addEventListener('click', function() {
+  const studentId = document.getElementById('studentSelect').value;
+  if (studentId) {
+    window.location.href = `/placement/${studentId}/add/`;
+  } else {
+    alert('Please select a student first.');
+  }
+});
+</script>
+
+<style>
+.bg-gradient {
+  background: linear-gradient(90deg, #667eea, #764ba2) !important;
+}
+</style>
+{% endblock %}

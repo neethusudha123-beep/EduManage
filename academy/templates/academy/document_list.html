@@ -3,53 +3,148 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>All Student Documents</h2>
-    <table class="table table-bordered table-striped">
-        <thead class="table-light">
-            <tr>
-                <th>Student</th>
-                <th>Documents</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for student_doc in students_documents %}
+    <!-- Page Header -->
+    <div class="page-header mb-4 text-center">
+        <h1>All Student Documents</h1>
+        <p class="lead">View, verify, and track student documents easily</p>
+    </div>
+
+    <!-- Documents Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped shadow-sm">
+            <thead>
                 <tr>
-                    <td>{{ student_doc.student.username }}</td>
-                    <td>
-                        {% for doc in student_doc.documents %}
-                            <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary mb-1" target="_blank">
-                                {{ doc.document_type }}
-                            </a>
-                        {% endfor %}
-                    </td>
-                    <td>
-                        {% if student_doc.all_verified %}
-                            <span class="badge bg-success">✅ All Verified</span>
-                        {% else %}
-                            <span class="badge bg-warning text-dark">⏳ Pending</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% for doc in student_doc.documents %}
-                            {% if not doc.is_verified %}
-                                <a href="{% url 'verify_document' doc.id %}" class="btn btn-sm btn-success mb-1">
-                                    Verify {{ doc.document_type }}
+                    <th>Student</th>
+                    <th>Documents</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student_doc in students_documents %}
+                    <tr>
+                        <!-- Student Name -->
+                        <td>{{ student_doc.student.get_full_name|default:student_doc.student.username }}</td>
+
+                        <!-- Documents -->
+                        <td>
+                            {% for doc in student_doc.documents %}
+                                <a href="{{ doc.file.url }}" class="btn btn-sm btn-outline-primary mb-1" target="_blank">
+                                    {{ doc.document_type }}
                                 </a>
+                            {% endfor %}
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+                            {% if student_doc.all_verified %}
+                                <span class="badge bg-success">✅ All Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">⏳ Pending</span>
                             {% endif %}
-                        {% endfor %}
-                        {% if student_doc.all_verified %}
-                            -
-                        {% endif %}
-                    </td>
-                </tr>
-            {% empty %}
-                <tr>
-                    <td colspan="4" class="text-center">No documents uploaded yet.</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        </td>
+
+                        <!-- Action -->
+                        <td>
+                            {% for doc in student_doc.documents %}
+                                {% if not doc.is_verified %}
+                                    <a href="{% url 'verify_document' doc.id %}" class="btn btn-sm btn-success mb-1">
+                                        Verify {{ doc.document_type }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                            {% if student_doc.all_verified %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">No documents uploaded yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f4f6f9;
+    }
+
+    /* Page Header */
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #007bff;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    .page-header p.lead {
+        font-size: 1.1rem;
+        color: #555;
+    }
+
+    /* Table styling */
+    table.table {
+        border-collapse: separate;
+        border-spacing: 0 0.5rem;
+        background: #fff;
+        border-radius: 12px;
+    }
+
+    table.table thead th {
+        background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+        color: #fff;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        border: none;
+        border-radius: 10px 10px 0 0;
+        padding: 12px 15px;
+    }
+
+    table.table tbody tr {
+        background: #ffffff;
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    table.table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    table.table tbody td {
+        vertical-align: middle;
+        padding: 12px 15px;
+    }
+
+    /* Badges */
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.4em 0.75em;
+        border-radius: 50px;
+    }
+
+    /* Buttons */
+    .btn-sm {
+        font-size: 0.85rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 8px;
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 576px) {
+        .page-header h1 {
+            font-size: 2rem;
+        }
+        table.table thead th, table.table tbody td {
+            font-size: 0.85rem;
+            padding: 8px 10px;
+        }
+    }
+</style>
 {% endblock %}

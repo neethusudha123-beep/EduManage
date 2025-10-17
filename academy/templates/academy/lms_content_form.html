@@ -3,12 +3,100 @@
 {% block title %}Add LMS Content{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Add LMS Content</h2>
-    <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Add Content</button>
-    </form>
+<div class="container mt-5 d-flex justify-content-center">
+    <div class="card shadow-sm p-4" style="max-width: 600px; width: 100%; border-radius: 15px;">
+        <h3 class="text-center mb-4 text-primary fw-bold">Add LMS Content</h3>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-content">
+                {{ form.as_p }}
+            </div>
+
+            <div class="text-center mt-3">
+                <button type="submit" class="btn btn-primary px-4">Add Content</button>
+            </div>
+        </form>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f4f6f9;
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e3e6ea;
+    }
+
+    h3 {
+        letter-spacing: 0.5px;
+    }
+
+    form {
+        font-size: 0.95rem;
+    }
+
+    form p {
+        margin-bottom: 12px;
+    }
+
+    /* Input, Select, Textarea Styling */
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        background-color: #fafafa;
+        transition: all 0.2s ease-in-out;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: #007bff;
+        background-color: #fff;
+        box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background: linear-gradient(135deg, #007bff, #00b4ff);
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 576px) {
+        .card {
+            padding: 20px;
+            margin: 0 10px;
+        }
+        form {
+            font-size: 0.9rem;
+        }
+    }
+</style>
 {% endblock %}
